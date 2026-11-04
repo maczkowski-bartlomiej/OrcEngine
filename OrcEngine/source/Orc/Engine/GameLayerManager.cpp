@@ -24,12 +24,14 @@ void GameLayerManager::setActiveLayer(std::string_view name)
 
 	if (m_activeLayer)
 	{
+		m_activeLayer->detachScripts();
 		m_activeLayer->onDetach();
 	}
 
 	m_activeLayer = find->second;
 	m_activeLayer->syncCameraWithWindow();
 	m_activeLayer->onAttach();
+	m_activeLayer->attachScripts();
 }
 
 void GameLayerManager::addLayer(std::string_view name, Ref<GameLayer> gameLayer)
@@ -43,6 +45,7 @@ void GameLayerManager::clear()
 {
 	if (m_activeLayer)
 	{
+		m_activeLayer->detachScripts();
 		m_activeLayer->onDetach();
 		m_activeLayer.reset();
 	}

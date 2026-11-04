@@ -5,6 +5,7 @@
 ScriptTest::ScriptTest(orc::LayerContext& layerContext)
 	: orc::GameLayer(layerContext)
 {
+	addScript("TestProject.Scripts.ScriptTestScript");
 }
 
 ScriptTest::~ScriptTest()
@@ -13,6 +14,8 @@ ScriptTest::~ScriptTest()
 
 void ScriptTest::onAttach()
 {
+	ORC_LOG_INFO("Switching to ScriptTest.");
+	m_layerContext.window.setTitle("ScriptTest");
 }
 
 void ScriptTest::onDetach()
@@ -26,6 +29,9 @@ void ScriptTest::onUpdate(float deltaTime)
 
 void ScriptTest::onRender()
 {
+	m_layerContext.renderer.setClearColor(orc::Color(25, 25, 25, 255));
+	m_layerContext.renderer.beginScene(m_camera);
+	m_layerContext.renderer.endScene();
 }
 
 void ScriptTest::onGuiRender()

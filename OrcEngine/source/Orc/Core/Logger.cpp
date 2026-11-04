@@ -63,7 +63,7 @@ void Logger::init(const FilePath& logPath)
 
 		logger = std::make_shared<spdlog::logger>("ENGINE", sinks.begin(), sinks.end());
 		logger->set_level(spdlog::level::info);
-		logger->flush_on(spdlog::level::level_enum::err);
+		logger->flush_on(spdlog::level::level_enum::info);
 
 		logger->set_error_handler([](const std::string& msg) { logger->error("Tried to pass invalid arguments to Logger: {}", msg); });
 	}
@@ -107,6 +107,22 @@ void Logger::logImpl(Level level, std::source_location sourceLocation, fmt::stri
 		sourceLocation.function_name()};
 
 	logger->log(location, spdlogLevel, std::string_view{buffer.data(), buffer.size()});
+}
+
+void Logger::log(Level level, const char* file, int32_t line, const char* function, std::string_view message)
+{
+	const auto spdlogLevel = static_cast<spdlog::level::level_enum>(level);
+	if (!logger || !logger->should_log(spdlogLevel))
+	{
+		return;
+	}
+
+	spdlog::source_loc location{
+		file ? file : "",
+		line,
+		function ? function : ""};
+
+	logger->log(location, spdlogLevel, message);
 }
 
 }

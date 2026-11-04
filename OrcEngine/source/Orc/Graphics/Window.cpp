@@ -48,6 +48,14 @@ void Window::display()
 	glfwSwapBuffers(m_glfwWindow);
 }
 
+void Window::close()
+{
+	if (m_videoSettings.eventCallback)
+	{
+		m_videoSettings.eventCallback(Event::WindowClosed);
+	}
+}
+
 void Window::setTitle(std::string_view title)
 {
 	m_videoSettings.title = title;

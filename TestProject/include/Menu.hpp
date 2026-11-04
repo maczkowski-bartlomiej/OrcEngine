@@ -15,4 +15,8 @@ public:
 
 	void onRender() override;
 	void onGuiRender() override;
+
+private:
+	float m_smokeTestSeconds = -1.0f;
+	float m_elapsedSeconds = 0.0f;
 };

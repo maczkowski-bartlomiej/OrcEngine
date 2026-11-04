@@ -9,6 +9,7 @@ class Renderer;
 class Audio;
 class GameLayerManager;
 class Input;
+class Scripting;
 
 struct LayerContext
 {
@@ -20,6 +21,7 @@ struct LayerContext
 	TextureResources& textureResources;
 	AnimationResources& animationResources;
 	Input& input;
+	Scripting& scripting;
 };
 
 }

@@ -22,6 +22,7 @@ struct Config
 	FilePath shadersPath = "assets/shaders.xml";
 	FilePath texturesPath = "assets/textures.xml";
 	FilePath animationsPath = "assets/animations.xml";
+	FilePath scriptAssemblyPath;
 
 	Audio::AudioSettings audioSettings;
 	Window::VideoSettings videoSettings;

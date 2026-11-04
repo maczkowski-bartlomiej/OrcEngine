@@ -7,6 +7,7 @@ orc::Config orc::getEngineConfig()
 	orc::Config config;
 
 	config.logPath = "logs/TestProject.log";
+	config.scriptAssemblyPath = "TestProject.Scripts.dll";
 
 	config.videoSettings.title = "Test Project";
 	config.videoSettings.width = 800;

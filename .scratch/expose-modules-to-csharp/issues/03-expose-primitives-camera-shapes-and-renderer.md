@@ -1,6 +1,6 @@
 # 03: Expose Core Value Primitives, Layer Camera, Transformable, Texturable, Shapes (Rectangle, Circle) & Renderer Shape Drawing to C#
 
-Status: ready-for-agent
+Status: resolved
 Type: task
 Blocked by: 02
 
@@ -42,3 +42,7 @@ See spec §3 and §5.
 - [ ] `.\scripts\verify.ps1` passes 100% (conventions lint, zero-warning build, and graceful `TestProject` smoke test).
 
 ## Comments
+
+## Answer
+
+Exposed Vector2f, Vector3f, Color, and FloatRect value structs, layer Camera, Transformable, Texturable, IDisposable Rectangle and Circle shapes with live-wrapper leak tracking, and Renderer shape and line drawing. Updated SmokeTestScript and ScriptTestScript to render shapes/lines and mutate camera. Documented InteropDrawableHandles in ADR 0012.

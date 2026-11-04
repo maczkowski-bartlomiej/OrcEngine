@@ -1,8 +1,12 @@
 #pragma once
 
+#include <string_view>
+#include <vector>
+
 #include "Engine/LayerContext.hpp"
 #include "Events/Event.hpp"
 #include "Graphics/Camera.hpp"
+#include "Script/Script.hpp"
 
 namespace orc {
 
@@ -23,9 +27,19 @@ public:
 
 	void syncCameraWithWindow();
 
+	void addScript(std::string_view typeName);
+
+	// Engine lifecycle dispatch hooks
+	void attachScripts();
+	void detachScripts();
+	void updateScripts(float deltaTime);
+	void renderScripts();
+
 protected:
 	LayerContext& m_layerContext;
 	Camera m_camera;
+	std::vector<Script> m_scripts;
+	bool m_isAttached = false;
 };
 
 }

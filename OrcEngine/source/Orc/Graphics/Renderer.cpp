@@ -96,6 +96,7 @@ void Renderer::setViewport(uint32_t x, uint32_t y, uint32_t width, uint32_t heig
 
 void Renderer::beginScene(const Camera& camera)
 {
+	ORC_FATAL_CHECK(!m_isSceneActive, "Cannot begin scene: a scene scope is already active.");
 	m_viewProjectionMatrix = camera.getViewProjectionMatrix();
 	m_isSceneActive = true;
 

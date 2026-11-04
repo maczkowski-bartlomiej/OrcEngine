@@ -1,6 +1,6 @@
 # Coding Standards
 
-Authoritative C++20 coding conventions for `OrcEngine` and `TestProject`. (C# scripting conventions for `OrcEngine.Scripting` will be formally defined when scripting expands beyond the bootstrap harness). All code must compile with **zero warnings** (`MSVC /W4 /wd4100 /Zc:preprocessor`, `GCC/Clang -Wall -Wextra -Wno-unused-parameter`) and pass `scripts/lint-conventions`.
+Authoritative C++20 and C# coding conventions for `OrcEngine`, `TestProject`, `OrcEngine.Scripting`, and `TestProject.Scripts`. All C++ code must compile with **zero warnings** (`MSVC /W4 /wd4100 /Zc:preprocessor`, `GCC/Clang -Wall -Wextra -Wno-unused-parameter`) and pass `scripts/lint-conventions`. All C# code must compile with **zero warnings** and pass build-time code style enforcement.
 
 ---
 
@@ -96,3 +96,41 @@ Use domain terms strictly as defined in [`GLOSSARY.md`](GLOSSARY.md) and avoid l
 - **Umbrella Header**: Expose new public engine headers in `OrcEngine/include/Orc/Orc.hpp`.
 - **File Extensions**: `.hpp` for headers, `.cpp` for implementations, `.inl` for template/inline definitions.
 - **No Legacy Cruft**: Aggressively remove dead, obsolete, or unused methods, typedefs, and structs. Update `TestProject` in the same change when modifying engine APIs.
+
+---
+
+# C# Coding Standards
+
+Authoritative C# conventions for `OrcEngine.Scripting` and `TestProject.Scripts`. All managed code must compile with **zero warnings** (`<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`), enforce code style at build time (`<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>`), and conform to repository `.editorconfig`.
+
+## 1. Naming Conventions
+
+| Category | Convention | Examples |
+| :--- | :--- | :--- |
+| **Namespaces** | `PascalCase` | `Orc`, `Orc.Internal`, `TestProject.Scripts` |
+| **Types / Classes / Structs / Interfaces** | `PascalCase` | `Script`, `ScriptContext`, `Vector2f`, `NativeApiTable` |
+| **Methods & Properties** | `PascalCase` | `OnAttach()`, `OnUpdate()`, `Position`, `Rotation` |
+| **Events** | `PascalCase` | `WindowResized`, `CollisionOccurred` |
+| **Private / Protected Instance Fields** | `m_camelCase` | `m_position`, `m_disposed`, `m_nativeHandle` |
+| **Private / Internal Static Fields** | `s_camelCase` | `s_apiTable`, `s_mainThreadId`, `s_scriptAssembly` |
+| **Constants** | `UPPER_SNAKE_CASE` | `MAX_LOG_MESSAGE_LENGTH`, `DEFAULT_TIMEOUT` |
+| **Parameters & Locals** | `camelCase` | `deltaTime`, `typeName`, `assemblyPath` |
+| **File Names** | `PascalCase` | `Script.cs`, `NativeBindings.cs`, `Logger.cs` |
+
+## 2. Formatting & Syntax
+
+- **Indentation & Braces**: Tabs for indentation and Allman braces (opening brace on a new line for classes, structs, methods, properties, and control flow blocks).
+- **Namespaces**: File-scoped namespace declarations (`namespace Orc;`).
+- **Nullability**: `<Nullable>enable</Nullable>` is mandatory. Nullable annotations (`?`, `!`) must be used strictly and intentionally.
+- **Unsafe & Interop**: `<AllowUnsafeBlocks>true</AllowUnsafeBlocks>` is enabled for low-level function pointer dispatch in `Orc.Internal`. Public SDK APIs in `namespace Orc` must never expose unmanaged pointers (`void*`, `delegate*`) or require `unsafe` blocks from consumers.
+
+## 3. Properties vs. Methods
+
+- **Properties**: Represent state inspection and mutation without substantial computational side effects (`Position`, `Rotation`, `Scale`, `Origin`, `Color`, `FillColor`, `BorderColor`, `BorderThickness`, `Size`, `Radius`, `InnerRadius`, `Texture`, `TextureRect`, `Font`, `TextString`, `LocalRect`, `GlobalRect`, `Zoom`, `Volume`, `IsPaused`, `MousePosition`, `MouseDelta`, `MouseScrollDelta`, `SpecialKeys`, `Width`, `Height`).
+- **Methods**: Represent actions, operations, parameterized queries, or lifecycle events (`Move`, `Rotate`, `ApplyScale`, `ApplyZoom`, `Draw`, `DrawLine`, `SetClearColor`, `Play`, `GetBus`, `Stop`, `Pause`, `Resume`, `GetResource`, `IsKeyPressed`, `WasKeyJustPressed`, `WasKeyJustReleased`, `IsMouseButtonPressed`, `WasMouseButtonJustPressed`, `WasMouseButtonJustReleased`).
+
+## 4. Native Ownership, Disposal & Thread Safety
+
+- **No Finalizers on Native Wrappers**: Native resource wrappers (`Sprite`, `Rectangle`, `Circle`, `Text`, `Bus`) implement `IDisposable` without finalizers (`~ClassName()`). Releasing unmanaged engine/OpenGL resources from the .NET garbage collector finalizer thread is strictly prohibited.
+- **Deterministic Lifetime**: Owning wrappers must be disposed deterministically via `using` statements or in `OnDestroy()`. Use after `Dispose()` throws `ObjectDisposedException`, which aborts via fail-fast routing.
+- **Single-Threaded Main Thread Invariant**: All calls into native engine subsystems through `NativeBindings` must execute on the main thread. Multithreaded background tasks (`Task.Run`, async continuations) must not invoke engine APIs directly; doing so immediately trips the fail-fast thread check.

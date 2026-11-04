@@ -94,6 +94,10 @@ find_program(DOTNET_EXECUTABLE
         "/usr/local/bin"
 )
 
+if(NOT DOTNET_EXECUTABLE)
+    message(FATAL_ERROR ".NET CLI executable 'dotnet' not found. Ensure .NET 10 SDK is installed and available in PATH.")
+endif()
+
 # --- OrcEngine --------------------------------------------------------------
 set(ORC_ENGINE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/OrcEngine")
 
@@ -167,16 +171,14 @@ if(ORC_BUILD_TEST_PROJECT)
     orc_enable_warnings(TestProject)
 
     # Automatically compile managed C# scripts into the executable directory
-    if(DOTNET_EXECUTABLE)
-        add_custom_target(OrcEngineScripting ALL
-            COMMAND "${DOTNET_EXECUTABLE}" build "${CMAKE_CURRENT_SOURCE_DIR}/OrcEngine.Scripting/OrcEngine.Scripting.csproj"
-                -c $<CONFIG>
-                -o "$<TARGET_FILE_DIR:TestProject>"
-            COMMENT "Building OrcEngine.Scripting (.NET CoreCLR)..."
-            VERBATIM
-        )
-        add_dependencies(TestProject OrcEngineScripting)
-    endif()
+    add_custom_target(TestProjectScripts ALL
+        COMMAND "${DOTNET_EXECUTABLE}" build "${CMAKE_CURRENT_SOURCE_DIR}/TestProject/TestProject.Scripts/TestProject.Scripts.csproj"
+            -c $<CONFIG>
+            -o "$<TARGET_FILE_DIR:TestProject>"
+        COMMENT "Building TestProject.Scripts (.NET CoreCLR)..."
+        VERBATIM
+    )
+    add_dependencies(TestProject TestProjectScripts)
 
     # Look for the deployed FMOD libraries next to the executable (Linux ELF).
     if(UNIX AND NOT APPLE)

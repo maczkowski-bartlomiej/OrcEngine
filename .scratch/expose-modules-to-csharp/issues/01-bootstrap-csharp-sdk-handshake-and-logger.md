@@ -1,6 +1,6 @@
 # 01: Bootstrap C# SDK & Consumer Assembly Topology, Single Load-Context Handshake, Fail-Fast Routing & Logger Binding
 
-Status: ready-for-agent
+Status: resolved
 Type: task
 Blocked by: none
 
@@ -52,3 +52,7 @@ Blocked by: none
 - [ ] `.\scripts\verify.ps1` passes 100% (conventions lint, zero-warning C++ and C# build, and 5-second `TestProject` smoke test verifying `Scripting: managed runtime initialized`).
 
 ## Comments
+
+## Answer
+
+Bootstrapped C# SDK and consumer assembly topology in default AssemblyLoadContext, size-validated native/managed handshake with fail-fast exception/thread checks, Orc.Logger binding forwarding caller information to C++ Logger, log pattern verification in run-demo and verify scripts, C# coding standards, and ADR 0012.

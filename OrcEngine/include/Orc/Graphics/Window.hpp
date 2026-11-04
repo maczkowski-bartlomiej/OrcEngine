@@ -39,6 +39,7 @@ public:
 	Window& operator=(Window&&) = delete;
 
 	void display();
+	void close();
 
 	void setTitle(std::string_view title);
 	void setEventCallback(EventCallback eventCallback);

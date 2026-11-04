@@ -55,3 +55,24 @@ _Avoid_: Mono, ScriptEngine, DotNetManager, CSharpRuntime
 **Fail-Fast Crash Contract**:
 The engine-wide invariant that reaching any invalid state immediately logs a fatal error and terminates the process in both Debug and Release configurations, guaranteeing that all live engine objects and resources are valid without defensive state checks or boolean error returns.
 _Avoid_: Soft assert, recoverable error return, defensive null guard, silent fallback
+
+**Script**:
+A managed C# component derived from `Orc.Script`, attached to a native `GameLayer`, receiving lifecycle callbacks (`OnAttach`, `OnDetach`, `OnUpdate`, `OnRender`, `OnDestroy`) and holding an ambient `ScriptContext`.
+_Avoid_: Component, EntityComponent, Behaviour, ScriptComponent
+
+**ScriptContext**:
+The ambient execution context exposed to a managed `Script` via `Context`, bundling native subsystem wrappers and layer-scoped resources.
+_Avoid_: ScriptEnvironment, NativeBridge, HostContext
+
+**Native Wrapper**:
+The lightweight C# managed class encapsulating an unmanaged native engine pointer or handle, registered in `ScriptRuntime` for leak tracking and lifecycle management.
+_Avoid_: InteropHandle, NativeProxy, CppBridge
+
+**Bus**:
+The FMOD Studio audio channel group mixer abstraction (`orc::Bus` in C++, `Orc.Bus` in C#) providing volume and pause controls across a hierarchy of audio events, wrapped as an `IDisposable` managed object with explicit native lifetime management.
+_Avoid_: ChannelGroup, SoundBus, AudioTrack
+
+**Resource Handle**:
+A non-owning, stable pointer reference (`const Ref<T>*`) pointing directly into persistent engine resource storage (`Resources<T>`), allowing safe zero-copy property queries and texture binding from managed scripts without heap allocation.
+_Avoid_: ResourcePointer, AssetRef, ResourceId
+

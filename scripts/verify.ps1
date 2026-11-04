@@ -47,7 +47,7 @@ Write-Host "[PASSED] Stage 2: Build succeeded with zero errors.`n" -ForegroundCo
 
 # Stage 3: Runtime Demo Smoke Test
 Write-Host "[Stage 3/3] Running Demo Smoke Test (Timeout: ${Timeout}s)..." -ForegroundColor Yellow
-& "$scriptDir\run-demo.ps1" -Preset $Preset -Timeout $Timeout -FailOnErrorLog
+& "$scriptDir\run-demo.ps1" -Preset $Preset -Timeout $Timeout -FailOnErrorLog -ExpectLogPattern @("Scripting: managed runtime initialized", "SmokeTestScript: lifecycle OK", "Scripting: shutdown verified")
 if ($LASTEXITCODE -ne 0) {
 	Write-Host "`n[FAILED] Stage 3 (Demo Smoke Test) failed." -ForegroundColor Red
 	exit 3

@@ -69,7 +69,10 @@ printf "\033[1;32m[PASSED] Stage 2: Build succeeded with zero errors.\033[0m\n\n
 
 # Stage 3: Runtime Demo Smoke Test
 printf "\033[1;33m[Stage 3/3] Running Demo Smoke Test (Timeout: %ss)...\033[0m\n" "$TIMEOUT"
-if ! "$SCRIPT_DIR/run-demo.sh" --preset "$PRESET" --timeout "$TIMEOUT" --fail-on-error-log; then
+if ! "$SCRIPT_DIR/run-demo.sh" --preset "$PRESET" --timeout "$TIMEOUT" --fail-on-error-log \
+	--expect-log-pattern "Scripting: managed runtime initialized" \
+	--expect-log-pattern "SmokeTestScript: lifecycle OK" \
+	--expect-log-pattern "Scripting: shutdown verified"; then
 	printf "\n\033[1;31m[FAILED] Stage 3 (Demo Smoke Test) failed.\033[0m\n"
 	exit 3
 fi

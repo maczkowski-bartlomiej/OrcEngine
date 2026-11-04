@@ -1,5 +1,7 @@
 #include "Menu.hpp"
 
+#include <cstdlib>
+
 #include "DemoUtilities.hpp"
 
 #include "AnimationTest.hpp"
@@ -8,17 +10,34 @@
 #include "CirclesTest.hpp"
 #include "InputTest.hpp"
 #include "RectanglesTest.hpp"
+#include "ScriptTest.hpp"
 #include "SpritesTest.hpp"
 
 Menu::Menu(orc::LayerContext& layerContext)
 	: orc::GameLayer(layerContext)
 {
+	const char* smokeTestEnv = std::getenv("ORC_SMOKE_TEST_SECONDS");
+	if (smokeTestEnv)
+	{
+		try
+		{
+			m_smokeTestSeconds = std::stof(smokeTestEnv);
+		}
+		catch (...)
+		{
+			m_smokeTestSeconds = -1.0f;
+		}
+	}
+
+	addScript("TestProject.Scripts.SmokeTestScript");
+
 	m_layerContext.gameLayerManager.addLayer("AnimationTest", orc::createRef<AnimationTest>(m_layerContext));
 	m_layerContext.gameLayerManager.addLayer("AudioTest", orc::createRef<AudioTest>(m_layerContext));
 	m_layerContext.gameLayerManager.addLayer("CameraTest", orc::createRef<CameraTest>(m_layerContext));
 	m_layerContext.gameLayerManager.addLayer("CirclesTest", orc::createRef<CirclesTest>(m_layerContext));
 	m_layerContext.gameLayerManager.addLayer("InputTest", orc::createRef<InputTest>(m_layerContext));
 	m_layerContext.gameLayerManager.addLayer("RectanglesTest", orc::createRef<RectanglesTest>(m_layerContext));
+	m_layerContext.gameLayerManager.addLayer("ScriptTest", orc::createRef<ScriptTest>(m_layerContext));
 	m_layerContext.gameLayerManager.addLayer("SpritesTest", orc::createRef<SpritesTest>(m_layerContext));
 }
 
@@ -38,6 +57,16 @@ void Menu::onDetach()
 
 void Menu::onUpdate(float deltaTime)
 {
+	if (m_smokeTestSeconds > 0.0f)
+	{
+		m_elapsedSeconds += deltaTime;
+		if (m_elapsedSeconds >= m_smokeTestSeconds)
+		{
+			m_layerContext.window.close();
+			return;
+		}
+	}
+
 	demo::handleLayerNavigation(m_layerContext, "InputTest", "RectanglesTest");
 }
 

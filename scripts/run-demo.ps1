@@ -15,7 +15,8 @@
 param(
     [string]$Preset = "windows-debug",
     [int]$TimeoutSeconds = 0,
-    [switch]$FailOnErrorLog
+    [switch]$FailOnErrorLog,
+    [string[]]$ExpectLogPattern = @()
 )
 
 $ErrorActionPreference = "Stop"
@@ -35,15 +36,11 @@ if (-not (Test-Path $exePath)) {
     exit 1
 }
 
-# Record log size or position before starting
 $logPath = Join-Path $buildDir "logs\TestProject.log"
-if (-not (Test-Path $logPath)) {
-    $logPath = Join-Path $repoRoot "logs\TestProject.log"
-}
 
-$initialLogSize = 0
+# Clean stale log file before launch (Logger::init creates/truncates on start)
 if (Test-Path $logPath) {
-    $initialLogSize = (Get-Item $logPath).Length
+    Remove-Item -Path $logPath -Force -ErrorAction SilentlyContinue
 }
 
 Write-Host "Launching $exeName..." -ForegroundColor Green
@@ -52,14 +49,19 @@ $procInfo.FileName = $exePath
 $procInfo.WorkingDirectory = $buildDir
 $procInfo.UseShellExecute = $false
 
+if ($TimeoutSeconds -gt 0) {
+    $smokeSec = [Math]::Max(1, $TimeoutSeconds - 2)
+    $procInfo.EnvironmentVariables["ORC_SMOKE_TEST_SECONDS"] = "$smokeSec"
+    Write-Host "Running with $TimeoutSeconds second(s) timeout (ORC_SMOKE_TEST_SECONDS=$smokeSec)..." -ForegroundColor DarkGray
+}
+
 $proc = [System.Diagnostics.Process]::Start($procInfo)
 
 $timedOut = $false
 if ($TimeoutSeconds -gt 0) {
-    Write-Host "Running with $TimeoutSeconds second(s) timeout..." -ForegroundColor DarkGray
     $finished = $proc.WaitForExit($TimeoutSeconds * 1000)
     if (-not $finished) {
-        Write-Host "Timeout reached ($TimeoutSeconds s). Closing demo process..." -ForegroundColor Yellow
+        Write-Host "Timeout reached ($TimeoutSeconds s). Process did not exit gracefully via Window::close()." -ForegroundColor Red
         $proc.Kill()
         $proc.WaitForExit()
         $timedOut = $true
@@ -73,10 +75,13 @@ Write-Host "Process exited with code: $exitCode" -ForegroundColor White
 
 # Log analysis
 $hasLogErrors = $false
+$appendedLogText = ""
 if (Test-Path $logPath) {
     Write-Host "`n=== TestProject Log Output ===" -ForegroundColor Cyan
-    $newContent = Get-Content -Path $logPath
-    $tail = $newContent | Select-Object -Last 20
+    $appendedLogText = [System.IO.File]::ReadAllText($logPath)
+
+    $lines = $appendedLogText -split "`r?`n"
+    $tail = $lines | Select-Object -Last 20
     foreach ($line in $tail) {
         if ($line -match "\[(error|critical)\]|fatal|crash|assert") {
             Write-Host "  $line" -ForegroundColor Red
@@ -85,15 +90,39 @@ if (Test-Path $logPath) {
             Write-Host "  $line" -ForegroundColor Gray
         }
     }
+
+    if ($appendedLogText -match "\[(error|critical)\]|fatal|crash|assert") {
+        $hasLogErrors = $true
+    }
 }
 
-if ($exitCode -ne 0 -and -not $timedOut) {
+if ($timedOut) {
+    Write-Host "`nDemo timed out without shutting down cleanly!" -ForegroundColor Red
+    exit 1
+}
+
+if ($exitCode -ne 0) {
     Write-Host "`nDemo crashed or exited with non-zero exit code: $exitCode" -ForegroundColor Red
     exit $exitCode
 }
 
 if ($FailOnErrorLog -and $hasLogErrors) {
     Write-Host "`nErrors found in TestProject.log!" -ForegroundColor Red
+    exit 1
+}
+
+$missingPatterns = $false
+foreach ($pattern in $ExpectLogPattern) {
+    if (-not $appendedLogText.Contains($pattern)) {
+        Write-Host "Missing expected log pattern: '$pattern'" -ForegroundColor Red
+        $missingPatterns = $true
+    } else {
+        Write-Host "Found expected log pattern: '$pattern'" -ForegroundColor Green
+    }
+}
+
+if ($missingPatterns) {
+    Write-Host "`nRequired log patterns missing from TestProject.log!" -ForegroundColor Red
     exit 1
 }
 

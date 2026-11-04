@@ -1,6 +1,6 @@
 # 05: Expose Input, Audio & Bus Subsystems to C#, Complete ScriptTest Showcase & Final Documentation Sync
 
-Status: ready-for-agent
+Status: resolved
 Type: task
 Blocked by: 04
 
@@ -25,3 +25,7 @@ Blocked by: 04
 - [ ] `.\scripts\verify.ps1` passes 100% (conventions lint, zero-warning build, and graceful `TestProject` smoke test).
 
 ## Comments
+
+## Answer
+
+Exposed Input, Audio, and Bus subsystems to C#; completed full interactive ScriptTestScript showcase; synchronized GLOSSARY.md, CODING_STANDARDS.md, AGENTS.md, and ADR 0012; verified 100% pass across linting, zero-warning build, and graceful shutdown smoke test.

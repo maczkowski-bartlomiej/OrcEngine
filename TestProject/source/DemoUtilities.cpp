@@ -40,6 +40,10 @@ void renderNavigationMenu(orc::GameLayerManager& gameLayerManager)
 		{
 			gameLayerManager.setActiveLayer("SpritesTest");
 		}
+		if (ImGui::Button("ScriptTest", {200, 50}))
+		{
+			gameLayerManager.setActiveLayer("ScriptTest");
+		}
 	}
 	ImGui::End();
 }

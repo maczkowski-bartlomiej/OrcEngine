@@ -1,6 +1,6 @@
 # 04: Expose TextureResources, FontResources, Texture, Font, Sprite & Text Rendering to C#
 
-Status: ready-for-agent
+Status: resolved
 Type: task
 Blocked by: 03
 
@@ -33,3 +33,7 @@ See spec §3 ("Resource Handles") and §5.
 - [ ] `.\scripts\verify.ps1` passes 100% (conventions lint, zero-warning build, and graceful `TestProject` smoke test).
 
 ## Comments
+
+## Answer
+
+Exposed TextureResources, FontResources, Texture, and Font non-owning resource handles, Texturable.Texture caching, IDisposable Sprite and Text with live-wrapper leak tracking, and Renderer.Draw overloads for Sprite and Text. Extended SmokeTestScript and ScriptTestScript to render sprites, text, and query resources.

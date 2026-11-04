@@ -1,6 +1,6 @@
 # 02: Implement Script Lifecycle, GameLayer Dispatch, Automatic Scene Scope, Leak Verification & Window::close Graceful Shutdown
 
-Status: ready-for-agent
+Status: resolved
 Type: task
 Blocked by: 01
 
@@ -45,3 +45,7 @@ Blocked by: 01
 - [ ] `.\scripts\verify.ps1` passes 100% (conventions lint, zero-warning build, and graceful `TestProject` smoke test verifying all three lifecycle/shutdown markers).
 
 ## Comments
+
+## Answer
+
+Implemented orc::Script RAII wrapper, Orc.Script managed base class with [ThreadStatic] context injection, GameLayer dispatch and script ownership, automatic Scene Scope bracketing with nested-scene fail-fast guard, live-wrapper leak verification and graceful shutdown via Window::close(), updated smoke test and showcase scripts, updated verify scripts with pattern verification, and synced GLOSSARY.md, AGENTS.md, and ADR 0012.

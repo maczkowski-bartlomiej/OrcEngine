@@ -41,7 +41,7 @@ Engine::Engine(const Config& config)
 
 	ORC_LOG_INFO("Platform:\n\tOS: {}\n\tBuild Configuration: {}\n\tHardware Threads: {}\n\tWorking Directory: {}", PLATFORM_NAME, BUILD_CONFIG, std::thread::hardware_concurrency(), std::filesystem::current_path().string());
 
-	m_scripting = createUniquePtr<Scripting>();
+	m_scripting = createUniquePtr<Scripting>(config.scriptAssemblyPath);
 
 	m_gameLayerManager = createUniquePtr<GameLayerManager>();
 
@@ -69,7 +69,8 @@ Engine::Engine(const Config& config)
 		.fontResources = m_fontResources,
 		.textureResources = m_textureResources,
 		.animationResources = m_animationResources,
-		.input = *m_input});
+		.input = *m_input,
+		.scripting = *m_scripting});
 }
 
 Engine::~Engine()
@@ -79,6 +80,8 @@ Engine::~Engine()
 	m_gameLayerManager->clear();
 
 	m_layerContext.reset();
+
+	m_scripting->verifyShutdown();
 
 	m_animationResources.clear();
 	m_textureResources.clear();
@@ -107,12 +110,14 @@ void Engine::run()
 
 		m_renderer->clear();
 
-		const Ref<GameLayer>& gameLayer = m_gameLayerManager->getActiveLayer();
+		Ref<GameLayer> gameLayer = m_gameLayerManager->getActiveLayer();
 		if (gameLayer)
 		{
 			gameLayer->onUpdate(elapsed);
+			gameLayer->updateScripts(elapsed);
 
 			gameLayer->onRender();
+			gameLayer->renderScripts();
 
 			m_gui->begin();
 			gameLayer->onGuiRender();
