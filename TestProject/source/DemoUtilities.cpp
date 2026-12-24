@@ -42,7 +42,15 @@ void advanceSmokeTest(orc::LayerContext& layerContext)
 
 bool isSmokeTest()
 {
+	// std::getenv is standard C++ and safe here: the demo only reads the variable and never changes it.
+#ifdef _MSC_VER
+#pragma warning(push)
+#pragma warning(disable : 4996)
+#endif
 	return std::getenv("ORC_SMOKE_TEST") != nullptr;
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
 }
 
 void renderNavigationMenu(orc::GameLayerManager& gameLayerManager)
