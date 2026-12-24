@@ -1,0 +1,6 @@
+Plan deferred-layer-switch
+
+A layer switch is only requested during a frame and applied at the start of the next one.
+The lifecycle steps of the layers become private, and the Smoke Test checks the order of the calls.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
