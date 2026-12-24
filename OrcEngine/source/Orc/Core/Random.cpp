@@ -6,51 +6,63 @@
 
 namespace orc {
 
-uint32_t Random::m_seed = std::random_device{}();
-std::mt19937 Random::m_engine = std::mt19937(Random::m_seed);
-std::uniform_int_distribution<int> Random::m_distributionInt = std::uniform_int_distribution<int>(std::numeric_limits<int>::min(), std::numeric_limits<int>::max());
-std::uniform_real_distribution<float> Random::m_distributionFloat = std::uniform_real_distribution<float>(0.0f, 1.0f);
-std::uniform_real_distribution<double> Random::m_distributionDouble = std::uniform_real_distribution<double>(0.0, 1.0);
+namespace {
+
+struct RandomState
+{
+	uint32_t seed = std::random_device{}();
+	std::mt19937 engine = std::mt19937(seed);
+};
+
+// Created on the first call, so that a static initializer in another file can use Random
+RandomState& getState()
+{
+	static RandomState state;
+	return state;
+}
+
+}
 
 void Random::setSeed(uint32_t seed)
 {
-	m_seed = seed;
-	m_engine.seed(seed);
+	RandomState& state = getState();
+	state.seed = seed;
+	state.engine.seed(seed);
 }
 
 uint32_t Random::getSeed()
 {
-	return m_seed;
+	return getState().seed;
 }
 
 int32_t Random::nextInt()
 {
-	return m_distributionInt(m_engine);
+	return nextInt(std::numeric_limits<int32_t>::min(), std::numeric_limits<int32_t>::max());
 }
 
 int32_t Random::nextInt(int32_t min, int32_t max)
 {
-	return std::uniform_int_distribution<int>(min, max)(m_engine);
+	return std::uniform_int_distribution<int32_t>(min, max)(getState().engine);
 }
 
 float Random::nextFloat()
 {
-	return m_distributionFloat(m_engine);
+	return nextFloat(0.0f, 1.0f);
 }
 
 float Random::nextFloat(float min, float max)
 {
-	return std::uniform_real_distribution<float>(min, max)(m_engine);
+	return std::uniform_real_distribution<float>(min, max)(getState().engine);
 }
 
 double Random::nextDouble()
 {
-	return m_distributionDouble(m_engine);
+	return nextDouble(0.0, 1.0);
 }
 
 double Random::nextDouble(double min, double max)
 {
-	return std::uniform_real_distribution<double>(min, max)(m_engine);
+	return std::uniform_real_distribution<double>(min, max)(getState().engine);
 }
 
 }

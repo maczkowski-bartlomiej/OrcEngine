@@ -7,7 +7,7 @@ One card per module or concept, at most 4096 bytes. Read this index, then only t
 | [architecture](architecture.md) | How the parts fit together: entry, start, frame, C++ to C#, rules for all modules | the whole project |
 | [engine](engine.md) | Startup, shutdown, frame loop, events, XML resources | `OrcEngine/source/Orc/Engine/` |
 | [layers](layers.md) | Game layers: hooks, switching, order of attach and detach | `OrcEngine/source/Orc/Engine/` |
-| [rendering](rendering.md) | Quad batching, scenes, texture slots, vertex layout, shaders | `OrcEngine/source/Orc/Graphics/`, `TestProject/shaders/` |
+| [rendering](rendering.md) | Quad batching, scenes, texture slots, vertex layout, shaders | `OrcEngine/source/Orc/Graphics/`, `OrcEngine/shaders/` |
 | [drawables](drawables.md) | Sprites, shapes, text, textures, fonts, animation | `OrcEngine/source/Orc/Graphics/` |
 | [scripting-interop](scripting-interop.md) | .NET hosting, C++/C# tables, adding a binding, handle ownership | `OrcEngine/source/Orc/Script/`, `OrcEngine.Scripting/Internal/` |
 | [scripting-sdk](scripting-sdk.md) | Public C# API: disposal, adding a wrapper or property, differences from C++ | `OrcEngine.Scripting/Orc/` |
@@ -18,7 +18,7 @@ One card per module or concept, at most 4096 bytes. Read this index, then only t
 | [test-project](test-project.md) | Demo layers, adding one, names it depends on, running it | `TestProject/` |
 | [smoke-test](smoke-test.md) | The automated run of the demo: tour, script and layer switch checks, pass rules | `scripts/smoke.py`, `scripts/demo.py`, `TestProject/` |
 | [reference-pictures](reference-pictures.md) | The pictures of the smoke run: which layers, comparison, limits, approval | `scripts/pictures.py`, `TestProject/reference/` |
-| [build](build.md) | Presets, dependencies, C# build, copy steps | `CMakeLists.txt`, `CMakePresets.json`, `cmake/`, `vcpkg.json` |
+| [build](build.md) | Presets, dependencies, C# build, deployment | `CMakeLists.txt`, `CMakePresets.json`, `cmake/`, `vcpkg.json` |
 
 ## Card shape
 

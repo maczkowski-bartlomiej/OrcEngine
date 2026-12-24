@@ -13,6 +13,7 @@ orc::Config orc::getEngineConfig()
 	orc::Config config;
 
 	config.logPath = "logs/TestProject.log";
+	config.shadersPath = "assets/shaders.xml";
 	config.scriptAssemblyPath = "TestProject.Scripts.dll";
 
 	config.videoSettings.title = "Test Project";

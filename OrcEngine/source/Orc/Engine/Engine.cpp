@@ -13,6 +13,7 @@
 #include "Engine/GameLayer.hpp"
 #include "Engine/GameLayerManager.hpp"
 #include "Core/Logger.hpp"
+#include "Core/Platform.hpp"
 #include "Engine/ResourceHolder.hpp"
 #include "Events/Event.hpp"
 #include "Graphics/PictureCapture.hpp"
@@ -62,6 +63,10 @@ Engine::Engine(const Config& config)
 	m_audio = createUniquePtr<Audio>(config.audioSettings);
 
 	m_fontResources.loadResources(config.fontsPath);
+	if (!config.shadersPath.empty())
+	{
+		m_shaderResources.loadResources(config.shadersPath);
+	}
 	m_textureResources.loadResources(config.texturesPath);
 	m_animationResources.loadResources(config.animationsPath);
 
@@ -72,6 +77,7 @@ Engine::Engine(const Config& config)
 		.audio = *m_audio,
 		.gameLayerManager = *m_gameLayerManager,
 		.fontResources = m_fontResources,
+		.shaderResources = m_shaderResources,
 		.textureResources = m_textureResources,
 		.animationResources = m_animationResources,
 		.input = *m_input,
@@ -90,6 +96,7 @@ Engine::~Engine()
 
 	m_animationResources.clear();
 	m_textureResources.clear();
+	m_shaderResources.clear();
 	m_fontResources.clear();
 
 	m_audio.reset();
@@ -141,11 +148,6 @@ void Engine::run()
 }
 
 LayerContext& Engine::getLayerContext()
-{
-	return *m_layerContext;
-}
-
-const LayerContext& Engine::getLayerContext() const
 {
 	return *m_layerContext;
 }

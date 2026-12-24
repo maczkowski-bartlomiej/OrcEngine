@@ -1,0 +1,14 @@
+Keep build and platform macros only in Platform.hpp
+
+CMake and Platform.hpp both detected the platform, so a new platform had
+to be added in two places. Platform.hpp now does it alone, and Engine.cpp
+and Scripting.cpp include it directly because they use its macros.
+
+ORC_RELEASE only defined an empty ORC_DEBUGBREAK() and nothing read
+ORC_DEBUG_ASSERTS; both are gone. The absence of ORC_DEBUG means release.
+
+Orc.hpp includes Core.hpp instead of repeating its headers. The coding
+standards say where a new Core header goes and that the set of vector
+aliases in Types.hpp is complete on purpose.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

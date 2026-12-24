@@ -1,0 +1,15 @@
+Fix the review findings in the deploy scripts
+
+- The folder mirror compares contents after the copy. file(COPY) skips a
+  file whose timestamp differs by less than a second, so a quick second
+  edit was never deployed.
+- A released .NET host pack wins over its own previews. The natural sort
+  put 10.0.0-rc.2 above 10.0.0.
+- orc_deploy with SCRIPTS fails the build when the scripts project does not
+  bring the C# SDK. Before, the build passed and the game stopped at
+  startup. The old SDK files are removed first, so that they cannot hide a
+  missing reference.
+- Random.cpp uses "=" for a default member initializer, as
+  CODING_STANDARDS.md asks.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

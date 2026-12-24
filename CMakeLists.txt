@@ -12,8 +12,10 @@ project(OrcEngine LANGUAGES CXX)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(OrcWarnings)
+include(OrcDeploy)
 
-option(ORC_BUILD_TEST_PROJECT "Build TestProject demo" ON)
+# Off by default in a game that adds the engine as a subfolder.
+option(ORC_BUILD_TEST_PROJECT "Build TestProject demo" ${PROJECT_IS_TOP_LEVEL})
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -37,66 +39,8 @@ find_package(OpenGL REQUIRED)
 # Manually installed SDKs (cmake/FindFMOD.cmake)
 find_package(FMOD REQUIRED)
 
-# .NET Hosting (nethost & CoreCLR delegates)
-set(_DOTNET_ROOT "")
-if(DEFINED ENV{DOTNET_ROOT} AND EXISTS "$ENV{DOTNET_ROOT}")
-    set(_DOTNET_ROOT "$ENV{DOTNET_ROOT}")
-elseif(WIN32)
-    set(_DOTNET_ROOT "$ENV{ProgramFiles}/dotnet")
-elseif(EXISTS "/usr/share/dotnet")
-    set(_DOTNET_ROOT "/usr/share/dotnet")
-elseif(EXISTS "$ENV{HOME}/.local/share/JetBrains/Toolbox/apps/rider/lib/ReSharperHost/linux-x64/dotnet")
-    set(_DOTNET_ROOT "$ENV{HOME}/.local/share/JetBrains/Toolbox/apps/rider/lib/ReSharperHost/linux-x64/dotnet")
-elseif(EXISTS "$ENV{HOME}/.local/share/JetBrains/Toolbox/apps/clion/plugins/clion-radler/DotFiles/linux-x64/dotnet")
-    set(_DOTNET_ROOT "$ENV{HOME}/.local/share/JetBrains/Toolbox/apps/clion/plugins/clion-radler/DotFiles/linux-x64/dotnet")
-endif()
-
-if(WIN32)
-    set(_DOTNET_RID "win-x64")
-else()
-    set(_DOTNET_RID "linux-x64")
-endif()
-
-file(GLOB _DOTNET_PACK_NATIVE_DIRS
-    "${_DOTNET_ROOT}/packs/Microsoft.NETCore.App.Host.${_DOTNET_RID}/[0-9]*/runtimes/${_DOTNET_RID}/native"
-    "${_DOTNET_ROOT}/packs/Microsoft.NETCore.App.Host.${_DOTNET_RID}/[0-9]*/native"
-)
-list(REVERSE _DOTNET_PACK_NATIVE_DIRS)
-
-find_path(DOTNET_HOST_INC
-    NAMES coreclr_delegates.h hostfxr.h nethost.h
-    HINTS ${_DOTNET_PACK_NATIVE_DIRS}
-    DOC "Path to .NET Core hosting headers (coreclr_delegates.h, hostfxr.h, nethost.h)"
-)
-find_library(NETHOST_LIB
-    NAMES nethost
-    HINTS ${_DOTNET_PACK_NATIVE_DIRS}
-    DOC "Path to nethost library"
-)
-
-if(WIN32)
-    find_file(NETHOST_DLL
-        NAMES nethost.dll
-        HINTS ${_DOTNET_PACK_NATIVE_DIRS}
-    )
-endif()
-
-find_program(DOTNET_EXECUTABLE
-    NAMES dotnet
-    HINTS
-        "${_DOTNET_ROOT}"
-        "$ENV{DOTNET_ROOT}"
-        "$ENV{ProgramFiles}/dotnet"
-        "/usr/share/dotnet"
-        "$ENV{HOME}/.local/share/JetBrains/Toolbox/apps/rider/lib/ReSharperHost/linux-x64/dotnet"
-        "$ENV{HOME}/.local/share/JetBrains/Toolbox/apps/clion/plugins/clion-radler/DotFiles/linux-x64/dotnet"
-        "/usr/bin"
-        "/usr/local/bin"
-)
-
-if(NOT DOTNET_EXECUTABLE)
-    message(FATAL_ERROR ".NET CLI executable 'dotnet' not found. Ensure .NET 10 SDK is installed and available in PATH.")
-endif()
+# .NET CLI and hosting library (cmake/OrcDotNet.cmake)
+include(OrcDotNet)
 
 # --- OrcEngine --------------------------------------------------------------
 set(ORC_ENGINE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/OrcEngine")
@@ -118,33 +62,33 @@ target_include_directories(OrcEngine
         "${ORC_ENGINE_DIR}/source/Orc"
 )
 
-target_include_directories(OrcEngine SYSTEM PRIVATE "${STB_INCLUDE_DIRS}" "${DOTNET_HOST_INC}")
+target_include_directories(OrcEngine SYSTEM PRIVATE "${STB_INCLUDE_DIRS}")
 
 target_link_libraries(OrcEngine
     PUBLIC
         glm::glm
         fmt::fmt
+        imgui::imgui
+    PRIVATE
         FMOD::Studio
         FMOD::Core
-    PRIVATE
         glfw
         glad::glad
         spdlog::spdlog
         tinyxml2::tinyxml2
         Freetype::Freetype
         OpenGL::GL
-        imgui::imgui
-        ${NETHOST_LIB}
+        DotNet::Nethost
 )
 
-# PUBLIC: Core/Platform.hpp (a public header) branches on these macros, so the engine
-# and every consumer must agree on them. Every non-Debug config counts as release.
+# CMAKE_CXX_STANDARD holds only for this folder, and a game compiles the engine's headers.
+target_compile_features(OrcEngine PUBLIC cxx_std_20)
+
+# PUBLIC: Core/Platform.hpp (a public header) branches on ORC_DEBUG, so the engine and
+# every consumer must agree on it. Every config without it counts as release.
 target_compile_definitions(OrcEngine
     PUBLIC
         $<$<CONFIG:Debug>:ORC_DEBUG>
-        $<$<NOT:$<CONFIG:Debug>>:ORC_RELEASE>
-        $<$<PLATFORM_ID:Windows>:ORC_PLATFORM_WINDOWS>
-        $<$<PLATFORM_ID:Linux>:ORC_PLATFORM_LINUX>
         FMT_USE_OPTIMIZE_PRAGMA=0
 )
 
@@ -170,39 +114,8 @@ if(ORC_BUILD_TEST_PROJECT)
     target_link_libraries(TestProject PRIVATE OrcEngine)
     orc_enable_warnings(TestProject)
 
-    # Automatically compile managed C# scripts into the executable directory
-    add_custom_target(TestProjectScripts ALL
-        COMMAND "${DOTNET_EXECUTABLE}" build "${CMAKE_CURRENT_SOURCE_DIR}/TestProject/TestProject.Scripts/TestProject.Scripts.csproj"
-            -c $<CONFIG>
-            -o "$<TARGET_FILE_DIR:TestProject>"
-        COMMENT "Building TestProject.Scripts (.NET CoreCLR)..."
-        VERBATIM
-    )
-    add_dependencies(TestProject TestProjectScripts)
-
-    # Look for the deployed FMOD libraries next to the executable (Linux ELF).
-    if(UNIX AND NOT APPLE)
-        set_target_properties(TestProject PROPERTIES BUILD_RPATH "$ORIGIN")
-    endif()
-
-    # Make the build directory runnable: FMOD runtime libs (under their soname),
-    # assets and shaders (the renderer loads "shaders/*.glsl" relative to the CWD).
-    add_custom_command(TARGET TestProject POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "$<TARGET_FILE:FMOD::Core>"
-            "$<TARGET_FILE_DIR:TestProject>/${FMOD_CORE_SONAME}"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "$<TARGET_FILE:FMOD::Studio>"
-            "$<TARGET_FILE_DIR:TestProject>/${FMOD_STUDIO_SONAME}"
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-            "${TEST_PROJECT_DIR}/assets"
-            "$<TARGET_FILE_DIR:TestProject>/assets"
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-            "${TEST_PROJECT_DIR}/shaders"
-            "$<TARGET_FILE_DIR:TestProject>/shaders"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${NETHOST_DLL}"
-            "$<TARGET_FILE_DIR:TestProject>/"
-        VERBATIM
+    orc_deploy(TestProject
+        SCRIPTS TestProject/TestProject.Scripts/TestProject.Scripts.csproj
+        ASSETS TestProject/assets
     )
 endif()

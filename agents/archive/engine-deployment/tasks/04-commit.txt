@@ -1,0 +1,17 @@
+Deploy the runtime files with orc_deploy on every build
+
+The engine's shaders move from the demo to OrcEngine/shaders. The new CMake
+function orc_deploy puts the FMOD libraries, nethost.dll, the shaders and
+the C# SDK next to the executable of a target, and optionally its assets
+and its C# scripts. It replaces TestProjectScripts, the RPATH block and the
+post-build step of the demo.
+
+The post-build step ran only when the executable relinked, so an edit to a
+shader or an asset alone was never tested. orc_deploy uses a custom target,
+which runs on every build. It also makes assets/ and shaders/ equal to their
+source folders, so files that were deleted or renamed do not stay behind.
+
+The FMOD targets are GLOBAL now, because orc_deploy runs in the folder of
+the game, which may include the engine as a subfolder.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

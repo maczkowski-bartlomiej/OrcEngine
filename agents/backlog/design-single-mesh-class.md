@@ -17,6 +17,8 @@ To draw a custom mesh, a game combines `VertexArray`, `VertexBuffer`, `IndexBuff
 
 Decided: custom meshes with custom shaders stay a feature. Chosen direction: one `Mesh` that gets its vertices, float layout and indices in the constructor.
 
+The demo of this issue can use `colored_mesh_shader` from `TestProject/assets/shaders.xml` and adapt it.
+
 ## Where
 
 - `OrcEngine/include/Orc/Graphics/VertexArray.hpp`: `VertexArray`

@@ -15,7 +15,7 @@ What a game draws (Sprite, Rectangle, Circle, Text), with their textures, fonts 
 
 ## Relationships
 
-- Renderer copies vertices and overwrites `textureIndex`; `shapeType` picks the shader branch (0 sprite/line, 1 rectangle, 2 circle, 3 glyph): `OrcEngine/source/Orc/Graphics/Renderer.cpp`, `TestProject/shaders/composite2d.frag.glsl`.
+- Renderer copies vertices and overwrites `textureIndex`; `shapeType` picks the shader branch (0 sprite/line, 1 rectangle, 2 circle, 3 glyph): `OrcEngine/source/Orc/Graphics/Renderer.cpp`, `OrcEngine/shaders/composite2d.frag.glsl`.
 - `Resources<T>` loads XML manifests; fonts always at size 48 (`OrcEngine/source/Orc/Engine/ResourceHolder.cpp`).
 - C# `new`s drawables, deletes via `Transformable*`, and passes `const Ref<T>*` for textures and fonts; no Animator binding (`OrcEngine/source/Orc/Script/Scripting.cpp`).
 
@@ -25,7 +25,7 @@ What a game draws (Sprite, Rectangle, Circle, Text), with their textures, fonts 
 - `Texturable` caches quad positions and bounds. A setter that changes the quad's size must set `m_isVertexPositionsUpdateNeeded`, as `setSize`, `setRadius` and `setTextureRect` do (`OrcEngine/include/Orc/Graphics/Texturable.hpp`).
 - Texture rects are image pixels from top-left; no flip on load. `setTexture` resets the rect to the whole image (`OrcEngine/source/Orc/Graphics/Texturable.cpp`, `OrcEngine/source/Orc/Graphics/Texture.cpp`).
 - The local rect of a sprite, rectangle or circle starts at 0,0, like its quad; a sprite's has the size of its texture rect (`OrcEngine/source/Orc/Graphics/Sprite.cpp`).
-- Rectangle border thickness is a 0..1 fraction in UV space: uneven on non-squares, wrong with a sub-rect. Circle border and `innerRadius` (hole) are fractions of the radius. Unset origin puts a circle's position at its box's top-left. Borders default to white (`TestProject/shaders/composite2d.frag.glsl`, `OrcEngine/source/Orc/Graphics/Shapes/Circle.cpp`, `OrcEngine/include/Orc/Graphics/Vertex.hpp`).
+- Rectangle border thickness is a 0..1 fraction in UV space: uneven on non-squares, wrong with a sub-rect. Circle border and `innerRadius` (hole) are fractions of the radius. Unset origin puts a circle's position at its box's top-left. Borders default to white (`OrcEngine/shaders/composite2d.frag.glsl`, `OrcEngine/source/Orc/Graphics/Shapes/Circle.cpp`, `OrcEngine/include/Orc/Graphics/Vertex.hpp`).
 - Drawables share textures and fonts through `Ref` (`shared_ptr`). They must die before the window's GL context (`OrcEngine/source/Orc/Graphics/Texture.cpp`, `OrcEngine/source/Orc/Engine/Engine.cpp`).
 - Nothing in the engine calls `Animator::update`; game code must. `durationMs` is the whole cycle; at most one frame advances per call. A finished one-shot switches to the default (which then repeats) or holds the last frame (`OrcEngine/source/Orc/Graphics/Animator.cpp`).
 - Text: codes 0..126 only, byte by byte (UTF-8 gives several `?`); no kerning or wrap. Line height is the requested font size, not the face metric (`OrcEngine/source/Orc/Graphics/Text.cpp`, `OrcEngine/include/Orc/Graphics/Font.hpp`). Atlas height is not bounds-checked (`OrcEngine/source/Orc/Graphics/Font.cpp`).

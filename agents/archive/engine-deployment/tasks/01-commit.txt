@@ -1,0 +1,15 @@
+Remove leftovers from Random, Logger and StringViewHash
+
+Random keeps its state in a function-local static, seeded on the first
+call, so another static initializer can use it safely. The header no
+longer includes <random>.
+
+Logger loses its error handler, which logged through the logger that had
+just failed and so called itself again. spdlog now prints such a failure
+to stderr. Logger::flush goes because every message is already flushed
+as it is logged, and logImpl becomes private.
+
+StringViewHash keeps only the std::string_view overload; the other two
+did the same work.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

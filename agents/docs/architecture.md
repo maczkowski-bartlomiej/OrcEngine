@@ -11,7 +11,7 @@ How the parts of OrcEngine fit together: what starts what, who owns what, and wh
 - `GameLayer` (`OrcEngine/include/Orc/Engine/GameLayer.hpp`): one screen of a game; owns its camera and its scripts
 - `GameLayerManager` (`OrcEngine/source/Orc/Engine/GameLayerManager.cpp`): the layers by name; one is active
 - `Renderer` (`OrcEngine/include/Orc/Graphics/Renderer.hpp`): one dynamic quad batch for all 2D drawing
-- `Resources` (`OrcEngine/include/Orc/Engine/ResourceHolder.hpp`): fonts, textures and animations, loaded from XML manifests
+- `Resources` (`OrcEngine/include/Orc/Engine/ResourceHolder.hpp`): fonts, shaders, textures and animations, loaded from XML manifests
 - `Scripting` (`OrcEngine/include/Orc/Script/Scripting.hpp`): hosts .NET and creates scripts
 - Tests: `scripts/smoke.py`, which runs `TestProject/source/Menu.cpp` with `TestProject/TestProject.Scripts/SmokeTestScript.cs`
 
@@ -22,7 +22,7 @@ How the parts of OrcEngine fit together: what starts what, who owns what, and wh
 - **Start** (`OrcEngine/source/Orc/Engine/Engine.cpp`): logger, scripting, layer manager, input, window, renderer, picture capture, GUI, audio, resources, `LayerContext`.
 - **Frame** (same file): the requested layer switch, clear, update the active layer and then its scripts, render the layer and then its scripts (into a framebuffer object when a picture is requested), GUI, audio, window. A resize sets the viewport and the camera of the active layer; another layer gets the size when it becomes active.
 - **C++ to C#:** the engine is a static library, so there is no P/Invoke. `Scripting` loads `OrcEngine.Scripting.dll` through `hostfxr` and swaps two tables of function pointers with it (`OrcEngine/source/Orc/Script/ScriptInterop.hpp`, `OrcEngine.Scripting/Internal/ScriptRuntime.cs`). The game's script assembly is loaded into the same load context.
-- **Data:** nothing is stored. Input data is `TestProject/assets` and `TestProject/shaders`, which `CMakeLists.txt` copies next to the program; the only output is the log and, in a smoke run, the pictures.
+- **Data:** nothing is stored. Input data is `TestProject/assets` and `OrcEngine/shaders`, which every build copies next to the program (`cmake/OrcDeploy.cmake`); the only output is the log and, in a smoke run, the pictures.
 
 ## Rules
 

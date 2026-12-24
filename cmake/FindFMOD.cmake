@@ -9,9 +9,8 @@
 #   export FMOD_ROOT=/path/to/fmodstudioapi<ver>linux (environment variable)
 #
 # Result:
-#   FMOD::Core, FMOD::Studio             imported shared-library targets
-#   FMOD_VERSION                         e.g. "2.03.07"
-#   FMOD_CORE_SONAME, FMOD_STUDIO_SONAME runtime file names (e.g. libfmod.so.14)
+#   FMOD::Core, FMOD::Studio  imported shared-library targets
+#   FMOD_VERSION              e.g. "2.03.07"
 
 set(FMOD_ROOT "${FMOD_ROOT}" CACHE PATH "Root directory of the FMOD Engine SDK (contains api/)")
 
@@ -26,11 +25,7 @@ if(WIN32)
         "$ENV{USERPROFILE}/fmod"
         "$ENV{USERPROFILE}/dev/libs/cpp/fmod"
     )
-    if(CMAKE_SIZEOF_VOID_P EQUAL 4)
-        set(_fmod_arch "x86")
-    else()
-        set(_fmod_arch "x64")
-    endif()
+    set(_fmod_arch "x64")
     set(_fmod_core_names fmod_vc fmod fmodL_vc)
     set(_fmod_studio_names fmodstudio_vc fmodstudio fmodstudioL_vc)
 else()
@@ -41,11 +36,7 @@ else()
         "$ENV{HOME}/fmod"
         "$ENV{HOME}/dev/libs/cpp/fmod"
     )
-    if(CMAKE_SIZEOF_VOID_P EQUAL 4)
-        set(_fmod_arch "x86")
-    else()
-        set(_fmod_arch "x86_64")
-    endif()
+    set(_fmod_arch "x86_64")
     set(_fmod_core_names fmod)
     set(_fmod_studio_names fmodstudio)
 endif()
@@ -103,22 +94,14 @@ endif()
 
 include(FindPackageHandleStandardArgs)
 
+set(_fmod_required_vars
+    FMOD_CORE_LIBRARY
+    FMOD_STUDIO_LIBRARY
+    FMOD_CORE_INCLUDE_DIR
+    FMOD_STUDIO_INCLUDE_DIR
+)
 if(WIN32)
-    set(_fmod_required_vars
-        FMOD_CORE_LIBRARY
-        FMOD_STUDIO_LIBRARY
-        FMOD_CORE_DLL
-        FMOD_STUDIO_DLL
-        FMOD_CORE_INCLUDE_DIR
-        FMOD_STUDIO_INCLUDE_DIR
-    )
-else()
-    set(_fmod_required_vars
-        FMOD_CORE_LIBRARY
-        FMOD_STUDIO_LIBRARY
-        FMOD_CORE_INCLUDE_DIR
-        FMOD_STUDIO_INCLUDE_DIR
-    )
+    list(APPEND _fmod_required_vars FMOD_CORE_DLL FMOD_STUDIO_DLL)
 endif()
 
 find_package_handle_standard_args(FMOD
@@ -126,64 +109,36 @@ find_package_handle_standard_args(FMOD
     VERSION_VAR FMOD_VERSION
 )
 
-# Resolve "libfmod.so" -> "libfmod.so.14.x" and derive the soname "libfmod.so.14",
-# which is the file the dynamic loader actually looks for at runtime.
-function(_fmod_soname library out_var)
-    file(REAL_PATH "${library}" _real)
-    get_filename_component(_name "${_real}" NAME)
-    if(_name MATCHES "^(.+\\.so\\.[0-9]+)")
-        set(${out_var} "${CMAKE_MATCH_1}" PARENT_SCOPE)
-    else()
-        set(${out_var} "${_name}" PARENT_SCOPE)
-    endif()
-endfunction()
+# GLOBAL: a game that includes the engine as a subfolder must see the targets, because
+# orc_deploy runs in the game's folder.
+if(FMOD_FOUND AND NOT TARGET FMOD::Core)
+    foreach(_fmod_api IN ITEMS Core Studio)
+        string(TOUPPER "${_fmod_api}" _fmod_prefix)
+        set(_fmod_prefix "FMOD_${_fmod_prefix}")
 
-if(FMOD_FOUND)
-    if(WIN32)
-        get_filename_component(FMOD_CORE_SONAME "${FMOD_CORE_DLL}" NAME)
-        get_filename_component(FMOD_STUDIO_SONAME "${FMOD_STUDIO_DLL}" NAME)
-
-        if(NOT TARGET FMOD::Core)
-            add_library(FMOD::Core SHARED IMPORTED)
-            set_target_properties(FMOD::Core PROPERTIES
-                IMPORTED_LOCATION "${FMOD_CORE_DLL}"
-                IMPORTED_IMPLIB "${FMOD_CORE_LIBRARY}"
-                INTERFACE_INCLUDE_DIRECTORIES "${FMOD_CORE_INCLUDE_DIR}"
+        add_library(FMOD::${_fmod_api} SHARED IMPORTED GLOBAL)
+        set_target_properties(FMOD::${_fmod_api} PROPERTIES
+            INTERFACE_INCLUDE_DIRECTORIES "${${_fmod_prefix}_INCLUDE_DIR}"
+        )
+        if(WIN32)
+            set_target_properties(FMOD::${_fmod_api} PROPERTIES
+                IMPORTED_LOCATION "${${_fmod_prefix}_DLL}"
+                IMPORTED_IMPLIB "${${_fmod_prefix}_LIBRARY}"
+            )
+        else()
+            # Resolve "libfmod.so" -> "libfmod.so.14.x" and derive the soname "libfmod.so.14",
+            # which is the file the dynamic loader actually looks for at runtime.
+            file(REAL_PATH "${${_fmod_prefix}_LIBRARY}" _fmod_file)
+            cmake_path(GET _fmod_file FILENAME _fmod_file)
+            string(REGEX REPLACE "(\\.so\\.[0-9]+).*$" "\\1" _fmod_soname "${_fmod_file}")
+            set_target_properties(FMOD::${_fmod_api} PROPERTIES
+                IMPORTED_LOCATION "${${_fmod_prefix}_LIBRARY}"
+                IMPORTED_SONAME "${_fmod_soname}"
             )
         endif()
+    endforeach()
 
-        if(NOT TARGET FMOD::Studio)
-            add_library(FMOD::Studio SHARED IMPORTED)
-            set_target_properties(FMOD::Studio PROPERTIES
-                IMPORTED_LOCATION "${FMOD_STUDIO_DLL}"
-                IMPORTED_IMPLIB "${FMOD_STUDIO_LIBRARY}"
-                INTERFACE_INCLUDE_DIRECTORIES "${FMOD_STUDIO_INCLUDE_DIR}"
-                INTERFACE_LINK_LIBRARIES FMOD::Core
-            )
-        endif()
-    else()
-        _fmod_soname("${FMOD_CORE_LIBRARY}" FMOD_CORE_SONAME)
-        _fmod_soname("${FMOD_STUDIO_LIBRARY}" FMOD_STUDIO_SONAME)
-
-        if(NOT TARGET FMOD::Core)
-            add_library(FMOD::Core SHARED IMPORTED)
-            set_target_properties(FMOD::Core PROPERTIES
-                IMPORTED_LOCATION "${FMOD_CORE_LIBRARY}"
-                IMPORTED_SONAME "${FMOD_CORE_SONAME}"
-                INTERFACE_INCLUDE_DIRECTORIES "${FMOD_CORE_INCLUDE_DIR}"
-            )
-        endif()
-
-        if(NOT TARGET FMOD::Studio)
-            add_library(FMOD::Studio SHARED IMPORTED)
-            set_target_properties(FMOD::Studio PROPERTIES
-                IMPORTED_LOCATION "${FMOD_STUDIO_LIBRARY}"
-                IMPORTED_SONAME "${FMOD_STUDIO_SONAME}"
-                INTERFACE_INCLUDE_DIRECTORIES "${FMOD_STUDIO_INCLUDE_DIR}"
-                INTERFACE_LINK_LIBRARIES FMOD::Core
-            )
-        endif()
-    endif()
+    set_target_properties(FMOD::Studio PROPERTIES INTERFACE_LINK_LIBRARIES FMOD::Core)
 endif()
 
 mark_as_advanced(

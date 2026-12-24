@@ -6,29 +6,34 @@ CMake builds the static library `OrcEngine`, the demo `TestProject` and its C# a
 
 ## Key types
 
-- `CMakeLists.txt`: targets, dependencies, .NET discovery, deploy steps.
+- `CMakeLists.txt`: targets, dependencies.
+- `cmake/OrcDeploy.cmake`: `orc_deploy(<target> [SCRIPTS <csproj>] [ASSETS <folder>])` puts the runtime files next to the executable.
+- `cmake/OrcMirrorDirectory.cmake`: makes one folder equal to another, for `orc_deploy`.
+- `cmake/OrcCheckScriptingSdk.cmake`: fails the build when the `SCRIPTS` project did not bring the C# SDK.
+- `cmake/OrcDotNet.cmake`: finds `dotnet` and the host pack; target `DotNet::Nethost` has the library, its runtime file and the hosting headers.
 - `CMakePresets.json`: `windows-`/`linux-` `debug`/`release`; Ninja, output in "build/<preset>/".
 - `cmake/FindFMOD.cmake`, `cmake/OrcWarnings.cmake`, `vcpkg.json` (pinned by `builtin-baseline`).
-- Tests: none; running the demo is the only check.
 
 ## Relationships
 
-- Run `cmake --preset <name>`, `cmake --build --preset <name>`, then `TestProject` from "build/<preset>/" (`CMakePresets.json`, `README.md`).
-- Needs CMake 3.25, Ninja, a C++20 compiler, vcpkg, FMOD (`README.md`) and the .NET 10 SDK, which the README does not mention (`CMakeLists.txt`). Presets name no compiler: on Windows start from an x64 Visual Studio developer shell (`CMakePresets.json`), or run `scripts/build.py`, which loads that environment itself.
+- Needs and commands: `README.md`. Presets name no compiler: on Windows use an x64 Visual Studio developer shell, or `scripts/build.py`, which loads that environment itself.
 - vcpkg: presets require `VCPKG_ROOT` (`CMakePresets.json`). Without a preset: a given toolchain file, `VCPKG_ROOT`, then "$HOME/vcpkg" (`CMakeLists.txt`).
 - FMOD (manual install): `FMOD_ROOT` variable or environment, then default folders; missing is fatal (`cmake/FindFMOD.cmake`).
-- .NET: `DOTNET_ROOT`, then "%ProgramFiles%/dotnet" on Windows, else "/usr/share/dotnet" or JetBrains copies. Missing `dotnet` is fatal (`CMakeLists.txt`).
+- .NET: `DOTNET_EXECUTABLE` when set, else a search in `DOTNET_ROOT`, the default folders and the Rider and CLion copies; missing is fatal. The host packs come from the folder of that `dotnet`, symlinks resolved (`cmake/OrcDotNet.cmake`).
 
 ## Rules
 
-- A new dependency goes in `vcpkg.json`, then `find_package` and `target_link_libraries` (`CMakeLists.txt`). `PRIVATE` unless a public header includes it, so consumers do not depend on it.
-- `OrcEngine/include/Orc/Graphics/Gui.hpp` includes ImGui, which is linked `PRIVATE` (`CMakeLists.txt`): consumers find the header only because vcpkg puts all packages in one include folder.
-- `ORC_DEBUG` only for config Debug, else `ORC_RELEASE`; they and `ORC_PLATFORM_*` are `PUBLIC`, as is MSVC `/Zc:preprocessor` for `__VA_OPT__` (`CMakeLists.txt`).
-- C++ warnings (`/W4`, `-Wall -Wextra`) are not errors (`cmake/OrcWarnings.cmake`); C# warnings are (`OrcEngine.Scripting/OrcEngine.Scripting.csproj`).
-- `OrcEngine/include/Orc/OrcPch.hpp` is precompiled for the engine only (`CMakeLists.txt`).
-- Globs use `CONFIGURE_DEPENDS`: new `.cpp`, `.hpp`, `.inl` under the globbed folders are picked up by the next build (`CMakeLists.txt`).
-- C# builds through target `TestProjectScripts` on every build, config as `-c`, output beside the executable. The SDK comes in as a project reference (`CMakeLists.txt`, `TestProject/TestProject.Scripts/TestProject.Scripts.csproj`). `ORC_BUILD_TEST_PROJECT=OFF` skips it.
-- Post-build copies FMOD libraries, `nethost.dll` (Windows only), `TestProject/assets/`, `TestProject/shaders/`, only when the executable relinks (`CMakeLists.txt`).
-- Linux: FMOD is copied under its soname and found through RPATH "$ORIGIN"; Windows needs the FMOD DLLs found at configure (`CMakeLists.txt`, `cmake/FindFMOD.cmake`).
-- The vcpkg fallback without a preset and the search for .NET inside Rider and CLion stay on purpose: removing either loses a feature (`CMakeLists.txt`).
-- Never commit "build/", "bin/", "obj/", "logs/" (ignored by `.gitignore`), nor "vcpkg_installed/" or "cmake-build-debug/" (CLion), which it does not list.
+- A game uses the engine as a subfolder (`README.md`), without install or export rules, so that it can debug and change the engine. Therefore `orc_deploy` uses only global targets and cache variables, `OrcEngine` passes on C++20, and `ORC_BUILD_TEST_PROJECT` is off by default unless the engine is the top level (`CMakeLists.txt`). vcpkg reads only the top-level `vcpkg.json`.
+- A new dependency goes in `vcpkg.json`, then `find_package` and `target_link_libraries`: `PRIVATE` unless a public header includes it (`CMakeLists.txt`).
+- ImGui is `PUBLIC` because `OrcEngine/include/Orc/Graphics/Gui.hpp` includes it. FMOD is `PRIVATE`: the public headers only forward-declare its types.
+- `ORC_DEBUG` is defined for config Debug only. It is `PUBLIC` so that a game agrees with the engine, as is MSVC `/Zc:preprocessor` for `__VA_OPT__` (`CMakeLists.txt`). CMake sets no platform macro: `OrcEngine/include/Orc/Core/Platform.hpp` alone detects the platform.
+- C++ warnings are not errors (`cmake/OrcWarnings.cmake`); C# warnings are (`OrcEngine.Scripting/OrcEngine.Scripting.csproj`).
+- `OrcEngine/include/Orc/OrcPch.hpp` is precompiled for the engine only.
+- Globs use `CONFIGURE_DEPENDS`: the next build picks up new source files (`CMakeLists.txt`).
+- `orc_deploy` runs on every build of its target, also when nothing relinks. What it deploys: the head of `cmake/OrcDeploy.cmake`.
+- One `dotnet build` per deployed target, as Debug for config Debug, else Release. The `SCRIPTS` project must reference the SDK project, which is then built only through it. Two deployed targets in one build need `add_dependencies` between their `Deploy` targets: both build the SDK in the same "obj/" (`cmake/OrcDeploy.cmake`).
+- A game never saves its own files in "assets/" or "shaders/" next to the executable: each build makes them equal to their source. Its own shaders live under "assets/", because "shaders/" belongs to the engine.
+- Linux: FMOD is copied under its soname and found through RPATH "$ORIGIN" (`cmake/OrcDeploy.cmake`).
+- The engine builds against the highest 10.x host pack (a release is above its previews), never another major version, because the C# projects target .NET 10; no 10.x pack is fatal (`cmake/OrcDotNet.cmake`).
+- The vcpkg fallback without a preset and the search for .NET inside Rider and CLion stay on purpose: removing either loses a feature.
+- Never commit "vcpkg_installed/" or "cmake-build-debug/" (CLion): `.gitignore` does not list them.

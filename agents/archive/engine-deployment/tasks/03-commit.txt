@@ -1,0 +1,13 @@
+Build against the newest .NET 10 host pack
+
+CMake sorted the installed host packs as text and took the last one, so
+this machine built against 11.0.1 although the C# projects target .NET 10,
+and a missing pack did not stop the configure step.
+
+The new module cmake/OrcDotNet.cmake finds dotnet with a single list of
+folders, takes the highest 10.x host pack from the folder of that dotnet
+and stops with the versions found when there is none. It gives the library,
+its runtime file and the headers as the imported target DotNet::Nethost.
+The pack is not cached, so existing build folders move to it by themselves.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

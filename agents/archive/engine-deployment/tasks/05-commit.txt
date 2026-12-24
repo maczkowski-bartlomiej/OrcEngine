@@ -1,0 +1,16 @@
+Simplify FindFMOD and the presets, link ImGui publicly
+
+FindFMOD.cmake drops the 32-bit branches, which the project does not
+support, and makes FMOD::Core and FMOD::Studio in one loop instead of four
+nearly equal blocks. The FMOD_CORE_SONAME and FMOD_STUDIO_SONAME results
+are gone, because nothing reads them since orc_deploy.
+
+The hidden preset "base" holds what linux-base and windows-base repeated.
+
+ImGui is PUBLIC now, because the public header Gui.hpp includes it. FMOD is
+PRIVATE, because the public headers only forward-declare its types.
+
+The README names the .NET 10 SDK, lists C# scripting as a capability and
+no longer allows compilers on Windows that nobody tests.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

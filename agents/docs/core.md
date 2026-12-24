@@ -27,11 +27,12 @@ Fail-fast and logging:
 - Before `init` and after `deinit`, every message goes to stderr and not to the log file, so logging in `getEngineConfig` is safe. A failing `init` is fatal and reports there too (`OrcEngine/source/Orc/Core/Logger.cpp`).
 - Keep spdlog in the `.cpp`. A message must be a compile-time fmt string (pass runtime text as `"{}"`); types need an fmt formatter visible at the call. There is no `ORC_LOG_ERROR` macro (`OrcEngine/include/Orc/Core/Logger.hpp`).
 - The log file is truncated at `init` and parent folders are created (`OrcEngine/source/Orc/Core/Logger.cpp`). The path is relative to the working directory; default "log.txt" (`OrcEngine/include/Orc/Engine/Config.hpp`).
+- A log that cannot be written does not end the game: spdlog prints the failure to stderr. Set no own error handler: one that logs would call itself (`OrcEngine/source/Orc/Core/Logger.cpp`).
 - Sinks are thread-safe, but `init` and `deinit` are not (`OrcEngine/source/Orc/Core/Logger.cpp`).
 
 Values:
 
-- `Random` is not thread-safe. Seeded from `std::random_device` at static init, so do not call it from another static initializer. Int ranges include both ends, real ranges exclude `max`; `min > max` is undefined. No engine or demo code calls it (`OrcEngine/source/Orc/Core/Random.cpp`).
+- `Random` is not thread-safe. Seeded from `std::random_device` on the first call, so a static initializer may use it. Int ranges include both ends, real ranges exclude `max`; `min > max` is undefined. No engine or demo code calls it (`OrcEngine/source/Orc/Core/Random.cpp`).
 - `Clock` uses `steady_clock` and starts on construction. `elapsed`/`restart` give float seconds, `elapsedMs` whole milliseconds (truncated); `reset` returns nothing (`OrcEngine/include/Orc/Core/Clock.hpp`).
 - `Rect::intersects` is strict (touching is not intersecting) and assumes non-negative sizes; converting `Rect` types truncates (`OrcEngine/include/Orc/Core/Rect.hpp`).
 - `Matrix` is 3x3 (2D transforms), `Matrix4` is 4x4. `GLM_FORCE_CTOR_INIT` makes vectors zero and matrices identity only if `Types.hpp` comes before any other GLM include; never include GLM first (`OrcEngine/include/Orc/Core/Types.hpp`).
@@ -39,5 +40,6 @@ Values:
 
 Build:
 
-- `ORC_DEBUG` for Debug, `ORC_RELEASE` for every other config, public so consumers agree. `ORC_DEBUG_ASSERTS` is defined and unused (`CMakeLists.txt`, `OrcEngine/include/Orc/Core/Platform.hpp`).
-- A new public header goes into `OrcEngine/include/Orc/Orc.hpp`, a Core one also into `OrcEngine/include/Orc/Core/Core.hpp`. CMake globs it (`CMakeLists.txt`).
+- `ORC_DEBUG` comes from CMake, for config Debug only, and is public so that a game agrees with the engine; its absence means release (`CMakeLists.txt`).
+- `OrcEngine/include/Orc/Core/Platform.hpp` alone detects the platform (`ORC_PLATFORM_*`); a file that uses its macros includes it.
+- A new public header goes into `OrcEngine/include/Orc/Orc.hpp`, a Core one into `OrcEngine/include/Orc/Core/Core.hpp` only. CMake globs it (`CMakeLists.txt`).

@@ -65,8 +65,6 @@ void Logger::init(const FilePath& logPath)
 		logger = std::make_shared<spdlog::logger>("ENGINE", sinks.begin(), sinks.end());
 		logger->set_level(spdlog::level::info);
 		logger->flush_on(spdlog::level::level_enum::info);
-
-		logger->set_error_handler([](const std::string& msg) { logger->error("Tried to pass invalid arguments to Logger: {}", msg); });
 	}
 	catch (const std::exception& exception)
 	{
@@ -76,17 +74,8 @@ void Logger::init(const FilePath& logPath)
 
 void Logger::deinit()
 {
-	flush();
 	logger.reset();
 	spdlog::shutdown();
-}
-
-void Logger::flush()
-{
-	if (logger)
-	{
-		logger->flush();
-	}
 }
 
 void Logger::logImpl(Level level, std::source_location sourceLocation, fmt::string_view format, fmt::format_args args)

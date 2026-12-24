@@ -20,7 +20,7 @@ Builds the subsystems, runs the single-threaded frame loop and holds the XML-loa
 ## Rules
 
 In `OrcEngine/source/Orc/Engine/Engine.cpp`:
-- Construction: Logger, Scripting, GameLayerManager, Input, Window, Renderer, PictureCapture, Gui, Audio, fonts, textures, animations, LayerContext. Window takes Input; GL users need Window.
+- Construction: Logger, Scripting, GameLayerManager, Input, Window, Renderer, PictureCapture, Gui, Audio, fonts, shaders, textures, animations, LayerContext. Window takes Input; GL users need Window.
 - Destruction is the explicit `~Engine` sequence, not member order: layers (scripts need live Scripting), LayerContext, `verifyShutdown` (leak check), resources (before the GL window), subsystems (PictureCapture before Renderer), Scripting, Logger. A new member needs its place there.
 - Frame: the requested layer switch; the clock; clear; `onUpdate`, `updateScripts`, `PictureCapture::begin`, `onRender`, `renderScripts`, `PictureCapture::end`, ImGui around `onGuiRender` (all only with an active layer); audio; `Window::display`. `Config::fixedFrameTime` replaces the measured time for `onUpdate` and `updateScripts` only: `Animator` (`OrcEngine/source/Orc/Graphics/Animator.cpp`) and audio keep real time.
 - `display` runs `Input::beginFrame`, then polls, then swaps (`OrcEngine/source/Orc/Graphics/Window.cpp`): "just pressed" holds during the next update.
@@ -38,4 +38,4 @@ Resources (`OrcEngine/source/Orc/Engine/ResourceHolder.cpp`):
 - Asset paths and `Config` paths resolve from the working directory.
 - Missing key, manifest, attribute or asset is fatal; an empty manifest is not. A gap in frame numbers silently drops the rest; a non-numeric value throws from `std::stof`, uncaught.
 - Loading appends; a duplicate name replaces. `const Ref<T>&` addresses stay valid until `clear` (C# keeps them).
-- `ShaderResources` and `Config::shadersPath` are unused by `Engine` (`OrcEngine/source/Orc/Engine/Engine.cpp`).
+- `Config::shadersPath` is empty by default: no shaders are loaded. When it is set, a missing file is fatal, because a wrong path would otherwise go unnoticed.

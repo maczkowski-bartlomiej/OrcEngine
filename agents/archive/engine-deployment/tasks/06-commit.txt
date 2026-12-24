@@ -1,0 +1,14 @@
+Load a game's own shaders from Config::shadersPath
+
+Config::shadersPath was ignored. Engine now loads this Manifest after the
+fonts and passes the shaders to the layers through LayerContext. The path is
+empty by default and then nothing is loaded; when it is set, a missing file
+is fatal, because a wrong path would otherwise go unnoticed.
+
+The version fields and gameName are gone from Config, because nothing read
+them. The unused const Engine::getLayerContext is gone too.
+
+The demo loads colored_mesh_shader, which the later custom mesh demo can
+use. The Smoke Test expects the log lines that say one shader was loaded.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

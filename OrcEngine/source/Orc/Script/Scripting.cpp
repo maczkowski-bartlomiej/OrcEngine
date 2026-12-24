@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <string_view>
 
+#include "Core/Platform.hpp"
 #include "Engine/LayerContext.hpp"
 #include "Graphics/Camera.hpp"
 #include "Script/Script.hpp"
