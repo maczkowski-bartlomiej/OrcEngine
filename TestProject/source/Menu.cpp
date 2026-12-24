@@ -19,7 +19,7 @@ Menu::Menu(orc::LayerContext& layerContext)
 	{
 		addScript("TestProject.Scripts.SmokeTestScript");
 
-		for (const char* name : {"LayerSwitchA", "LayerSwitchB", "LayerSwitchC"})
+		for (std::string_view name : LayerSwitchCheck::NAMES)
 		{
 			m_layerContext.gameLayerManager.addLayer(name, orc::createRef<LayerSwitchCheck>(m_layerContext, name));
 		}

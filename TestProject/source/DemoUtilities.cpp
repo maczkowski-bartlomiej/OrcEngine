@@ -1,5 +1,7 @@
 #include "DemoUtilities.hpp"
 
+#include "LayerSwitchCheck.hpp"
+
 #include <array>
 #include <cstdlib>
 
@@ -11,7 +13,7 @@ namespace {
 
 constexpr std::array<const char*, 9> LAYER_NAMES = {"AnimationTest", "AudioTest", "CameraTest", "CirclesTest", "Menu", "InputTest", "RectanglesTest", "SpritesTest", "ScriptTest"};
 
-// Opens every layer in turn, twice, and then requests LayerSwitchA. Leaks often show only on the second visit.
+// Opens every layer in turn, twice, and then requests the first layer of LayerSwitchCheck. Leaks often show only on the second visit.
 // LayerSwitchCheck closes the window at the end of its steps.
 void advanceSmokeTest(orc::LayerContext& layerContext)
 {
@@ -32,7 +34,7 @@ void advanceSmokeTest(orc::LayerContext& layerContext)
 	else
 	{
 		ORC_LOG_INFO("Smoke test: every layer opened {} times", ROUNDS);
-		layerContext.gameLayerManager.requestActiveLayer("LayerSwitchA");
+		layerContext.gameLayerManager.requestActiveLayer(LayerSwitchCheck::NAMES.front());
 	}
 }
 

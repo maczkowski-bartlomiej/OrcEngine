@@ -5,9 +5,9 @@
 
 namespace {
 
-constexpr std::string_view A = "LayerSwitchA";
-constexpr std::string_view B = "LayerSwitchB";
-constexpr std::string_view C = "LayerSwitchC";
+constexpr std::string_view A = LayerSwitchCheck::NAMES[0];
+constexpr std::string_view B = LayerSwitchCheck::NAMES[1];
+constexpr std::string_view C = LayerSwitchCheck::NAMES[2];
 
 struct Step
 {

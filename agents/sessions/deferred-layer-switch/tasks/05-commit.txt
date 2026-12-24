@@ -1,0 +1,10 @@
+Share the smoke layer names and check for extra warnings
+
+LayerSwitchCheck::NAMES declares the three layer names once. Menu,
+DemoUtilities and the step table use it, so a rename is one edit.
+
+smoke.py now requires exactly one WARNING line that contains
+LayerSwitch. Before, an extra warning for an overwritten request would
+have passed. Unrelated warnings still do not fail the run.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

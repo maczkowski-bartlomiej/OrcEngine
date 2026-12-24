@@ -45,6 +45,10 @@ def main() -> int:
     text = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
     problems += [f"the log has a line with {level}" for level in ("[ERROR]", "[FATAL]") if level in text]
     problems += [f'the log misses "{line}"' for line in EXPECTED if line not in text]
+    # The one in EXPECTED. A second one means that a switch that must be silent logs a warning.
+    warnings = sum("[WARNING]" in line and "LayerSwitch" in line for line in text.splitlines())
+    if warnings != 1:
+        problems.append(f"the log has {warnings} [WARNING] lines with LayerSwitch, expected 1")
 
     if problems:
         print(text)
