@@ -8,6 +8,12 @@ public class SmokeTestScript : Orc.Script
 	// Equals FRAMES_PER_LAYER in TestProject/source/DemoUtilities.cpp
 	private const int FRAMES_PER_VISIT = 5;
 
+	// Equals the frame time in getEngineConfig in TestProject/source/main.cpp
+	private const float FIXED_FRAME_TIME = 1f / 60f;
+
+	// Equals the mouse point in fixMousePoint in TestProject/source/DemoUtilities.cpp
+	private static readonly Vector2f s_fixedMousePoint = new Vector2f(600f, 100f);
+
 	private bool m_loggedLifecycle;
 	private bool m_isAttached;
 	private int m_updates;
@@ -62,6 +68,10 @@ public class SmokeTestScript : Orc.Script
 		Check(m_isAttached, "OnUpdate was called while the script is detached");
 		++m_updates;
 
+		// The run is repeatable only when nothing depends on real time or on the real mouse
+		Check(deltaTime == FIXED_FRAME_TIME, $"the frame time is {deltaTime}, not {FIXED_FRAME_TIME}");
+		Check(Context.Input.MousePosition == s_fixedMousePoint, $"the mouse is at {Context.Input.MousePosition}, not {s_fixedMousePoint}");
+
 		// Query keyboard and mouse state without needing input
 		_ = Context.Input.IsKeyPressed(Key.Space);
 		_ = Context.Input.WasKeyJustPressed(Key.Enter);
@@ -70,7 +80,6 @@ public class SmokeTestScript : Orc.Script
 		_ = Context.Input.IsMouseButtonPressed(MouseButton.Left);
 		_ = Context.Input.WasMouseButtonJustPressed(MouseButton.Right);
 		_ = Context.Input.WasMouseButtonJustReleased(MouseButton.Scroll);
-		_ = Context.Input.MousePosition;
 		_ = Context.Input.MouseDelta;
 		_ = Context.Input.MouseScrollDelta;
 

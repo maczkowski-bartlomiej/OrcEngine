@@ -1,0 +1,12 @@
+Compare pictures with Reference Pictures and let the human approve
+
+scripts/pictures.py compares the pictures of the last smoke run with the
+Reference Pictures in TestProject/reference and returns error and note
+lines for the Smoke Test, which does not call it yet. For a picture that
+differs it saves a difference picture.
+
+"approve" copies a new picture to the Reference Pictures only after the
+human typed the name of the layer in a terminal. The project rules forbid
+it to agents, because an agent could otherwise hide its own bug.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

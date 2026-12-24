@@ -1,0 +1,14 @@
+Fix the review findings of the picture check
+
+- smoke.py compares the pictures after every run, as the spec says. Other
+  problems are printed first, so that lines about missing pictures do not
+  hide the cause of a crash.
+- The fixed mouse point is now also set while LayerSwitchCheck is active,
+  through the new helper demo::fixMousePoint.
+- Framebuffer::bind is const, and the static field of SmokeTestScript is
+  named s_fixedMousePoint, as the coding standards ask.
+- The test-project card says that a layer that draws needs a picture; the
+  other cards follow the changes above.
+- The backlog issue about the slow exit names its symbols.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

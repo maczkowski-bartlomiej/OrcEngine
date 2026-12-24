@@ -1,0 +1,16 @@
+Give the smoke run a fixed frame time and mouse point
+
+Two runs can only draw the same picture when nothing in it depends on
+real time or on the real mouse. Several Test Layers rotate by the frame
+time, and the player in InputTest turns towards the mouse.
+
+- Config::fixedFrameTime replaces the measured time for onUpdate and
+  updateScripts. It is empty by default; the demo sets 1/60 s in the
+  Smoke Test only.
+- The demo sets the mouse to (600, 100) in every frame of a Test Layer
+  during the Smoke Test, because the poll can overwrite it.
+- SmokeTestScript checks both values in every update.
+
+Animator and audio keep real time.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

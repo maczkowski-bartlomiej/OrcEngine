@@ -1,0 +1,14 @@
+Capture a frame and save six pictures in the smoke run
+
+PictureCapture, reachable through LayerContext, hands the pixels of one
+drawn frame to a callback. The engine draws that frame into its own
+framebuffer object, because OpenGL does not guarantee the pixels of a
+hidden window, and copies it to the window, so that a visible window does
+not flicker. ImGui is left out, because its windows show live values.
+Picture::saveToFile writes a PNG with stb_image_write.
+
+The smoke run saves CameraTest, CirclesTest, InputTest, RectanglesTest,
+SpritesTest and ScriptTest to build/<preset>/pictures in the last frame of
+their second visit. Comparing them follows in a later change.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

@@ -1,0 +1,8 @@
+Split the Reference Picture rules into their own card
+
+The smoke-test card had grown to 5262 bytes, over the limit of 4096.
+The facts about saving, comparing and approving pictures move to the new
+card reference-pictures; smoke-test links to it and keeps the run itself.
+The card index gets a row for the new card.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

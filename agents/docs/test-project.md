@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The demo and integration harness: a `Menu` Game Layer and one `*Test` layer per feature. The only check of engine behaviour; there is no unit test project, so a change is tried by building and running it (`CMakeLists.txt`).
+The demo and integration harness: a `Menu` Game Layer and one `*Test` layer per feature. Building and running it is the only check of engine behaviour: no unit tests (`CMakeLists.txt`).
 
 ## Key types
 
@@ -22,16 +22,17 @@ The demo and integration harness: a `Menu` Game Layer and one `*Test` layer per 
 
 Adding a layer:
 - Header in `TestProject/include/`, source in `TestProject/source/` (globbed by `CMakeLists.txt`).
-- Derive from `TestLayer`; the constructor takes the layer context and the name and passes both on.
+- Derive from `TestLayer`; the constructor passes on the layer context and the name.
 - Include and `addTestLayer` in `TestProject/source/Menu.cpp`.
-- Name in `LAYER_NAMES` in `TestProject/source/DemoUtilities.cpp`; when it is missing, the demo stops at startup with a FATAL line. This one list gives the order of the menu buttons, the smoke test's tour and the Left/Right ring; `ScriptTest` is in the ring.
+- Name in `LAYER_NAMES` in `TestProject/source/DemoUtilities.cpp`; without it, the demo stops at startup with a FATAL line. This list orders the menu buttons, the smoke test's tour and the Left/Right ring; `ScriptTest` is in the ring.
+- A layer that draws also goes into two lists: see [reference-pictures](reference-pictures.md).
 - A layer only for the Smoke Test is registered differently: see [smoke-test](smoke-test.md).
 
 Names, all fatal if wrong:
 - Script classes are found by full name, e.g. `TestProject.Scripts.SmokeTestScript` (`TestProject/source/Menu.cpp`, `TestProject/source/ScriptTest.cpp`). Both are created at startup (the smoke script only in a smoke run), so a rename of class or namespace aborts there. The DLL name is repeated in `TestProject/source/main.cpp`.
 - Keys `arial_font`, `soldier_texture`, `zombie_texture`, `gradient_texture` (`TestProject/assets/fonts.xml`, `TestProject/assets/textures.xml`) are used from C++ and partly C#; `small_texture` only from `TestProject/TestProject.Scripts/SmokeTestScript.cs`.
 - Audio paths "bus:/", "bus:/SFX", "bus:/Music", "event:/SFX/sfx1" to 3, "event:/Music/music1" to 3 (`TestProject/source/AudioTest.cpp`). "Play not existing event" aborts the app.
-- `player_animation` (`TestProject/assets/animations.xml`) is loaded by the engine at startup, but nothing uses it.
+- `player_animation` (`TestProject/assets/animations.xml`) is loaded at startup, but nothing uses it.
 - Binaries: `TestProject/assets/audio/` (Master, Master.strings, Music, SFX banks), `TestProject/assets/textures/` (gradient, small, soldier, zombie), `TestProject/assets/fonts/` (arial).
 
 Running:

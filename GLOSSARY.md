@@ -153,5 +153,13 @@ A Game Layer in `TestProject` for trying one engine feature by hand.
 _Avoid_: Demo, showcase
 
 **Smoke Test**:
-A short run of `TestProject` that closes itself and passes if it exits cleanly with the expected log lines.
+A short run of `TestProject` that closes itself and passes if it exits cleanly with the expected log lines and no picture differs from its Reference Picture.
 _Avoid_: Lifecycle check
+
+**Picture**:
+The pixels of one drawn frame without ImGui, in RGB with the top row first.
+_Avoid_: Screenshot, snapshot, image dump
+
+**Reference Picture**:
+The picture of a Test Layer that the human approved as correct. The Smoke Test compares each new picture with it.
+_Avoid_: Golden image, baseline, snapshot

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The automated run of the demo, started with `ORC_SMOKE_TEST` set: it opens every layer, calls the script bindings and checks layer switches, then closes itself. The demo itself is in [test-project](test-project.md).
+The automated run of the demo, started with `ORC_SMOKE_TEST` set: it opens every layer, calls the script bindings, checks layer switches and saves six pictures, then closes itself. The pictures are compared with the Reference Pictures: see [reference-pictures](reference-pictures.md). The demo itself is in [test-project](test-project.md).
 
 ## Key types
 
@@ -11,7 +11,7 @@ The automated run of the demo, started with `ORC_SMOKE_TEST` set: it opens every
 
 ## Relationships
 
-- `scripts/smoke.py` runs the demo and checks the result. It is the `[[test]]` step in `agents/workflow.toml`, so `ai.py verify` includes it.
+- `scripts/smoke.py` runs the demo, checks the result and compares the pictures. It is the `[[test]]` step in `agents/workflow.toml`, so `ai.py verify` includes it.
 - `scripts/demo.py` starts the demo for `scripts/smoke.py` and for picture scripts. It sets `ORC_HIDDEN_RUN`: the demo then keeps its window hidden and sends C++ runtime messages to stderr (`TestProject/source/main.cpp`). The dialogs of Windows itself are turned off in the script, because the demo inherits that mode. A demo started by hand has its window and dialogs.
 - The rules that `LayerSwitchCheck` checks are in [layers](layers.md).
 
@@ -19,7 +19,8 @@ The automated run of the demo, started with `ORC_SMOKE_TEST` set: it opens every
 
 - `Menu` attaches `SmokeTestScript` only in a smoke run; every frame it calls input, bus, camera and drawing bindings. Its `OnAttach` checks values with `Check`, which aborts the run.
 - `SmokeTestScript` also checks that it is called only while attached, and that each visit to `Menu` has 5 updates and renders (the same number as `FRAMES_PER_LAYER` in `TestProject/source/DemoUtilities.cpp`).
+- The run is repeatable, except for `Animator`, which keeps real time: every frame counts as 1/60 s (`Config::fixedFrameTime`, set in `TestProject/source/main.cpp`) and the mouse is at (600, 100) in every update (`fixMousePoint` in `TestProject/source/DemoUtilities.cpp`, called by every Test Layer and by `LayerSwitchCheck`). `SmokeTestScript` checks both in every update, so change its constants together with them. A hidden run without `ORC_SMOKE_TEST` keeps real time and the real mouse.
 - With `ORC_SMOKE_TEST` set, `handleLayerNavigation` opens every layer in `LAYER_NAMES` twice for a few frames each, ignores Left/Right and then requests `LayerSwitchA`. `TestLayer` calls it in its `final` `onUpdate` (`TestProject/source/TestLayer.cpp`), so a layer cannot forget it and stop the tour. `LayerSwitchCheck` closes the window at its last frame.
 - `Menu` is never the first of `LAYER_NAMES` (`TestProject/source/DemoUtilities.cpp`): the run starts on `Menu` and first requests the first name. A request for the active layer does nothing, so that visit would have 10 updates, and `SmokeTestScript` fails at any number other than 5.
 - A layer only for the Smoke Test is registered in the `isSmokeTest()` block of `Menu` (`TestProject/source/Menu.cpp`) and stays out of `LAYER_NAMES` and the ring.
-- Pass: exit code 0, no ERROR or FATAL line, the log has the lines in `EXPECTED` (`scripts/smoke.py`), and exactly one WARNING line contains `LayerSwitch`; other warnings do not count. What a layer draws is not checked.
+- Pass: exit code 0, no ERROR or FATAL line, the log has the lines in `EXPECTED` (`scripts/smoke.py`), and exactly one WARNING line contains `LayerSwitch`; other warnings do not count. The six pictures must also pass the comparison in [reference-pictures](reference-pictures.md).

@@ -11,6 +11,7 @@ OrcEngine is a reusable 2D game engine: batched rendering, text, input, FMOD aud
 - C++20 with CMake presets and Ninja; packages from vcpkg (`vcpkg.json`). The FMOD Engine SDK is installed by hand and found through `FMOD_ROOT`.
 - C# on .NET 10 (`OrcEngine.Scripting`, `TestProject.Scripts`). CMake builds both C# projects into the folder of the demo.
 - OpenGL 4.6 core profile.
+- The scripts are Python and run with `uv`. `scripts/pictures.py` and `scripts/smoke.py` need Pillow, which `uv` downloads the first time.
 - Supported: Windows x64 (MSVC) and Linux x86_64 (GCC or Clang). This checkout is developed on Windows 11 with PowerShell 7 and Visual Studio 18.
 
 ## UI language
@@ -22,6 +23,7 @@ English, for the demo, the log and error messages.
 - Never install, move or update FMOD, vcpkg, Visual Studio or .NET. When something is missing, say what and stop.
 - Never copy headers, libraries or DLLs of the FMOD SDK into the repository: its licence does not allow it.
 - Never change the files in `TestProject/assets` (audio banks, fonts, textures) unless the task asks for it.
+- Never run `scripts/pictures.py approve`, and never add, change or delete a PNG in `TestProject/reference` in any other way. Only the human approves a Reference Picture: an agent could otherwise hide its own bug.
 
 ## Never read
 
@@ -31,9 +33,9 @@ English, for the demo, the log and error messages.
 
 ## Tests
 
-- There are no unit tests. The test step runs `scripts/smoke.py`: it starts the built demo, which opens every layer twice and closes itself, and fails on a crash, an `ERROR` or `FATAL` log line, a timeout or a missing expected log line.
+- There are no unit tests. The test step runs `scripts/smoke.py`: it starts the built demo, which opens every layer twice and closes itself, and fails on a crash, an `ERROR` or `FATAL` log line, a timeout, a missing expected log line, or a picture that is missing or differs from its Reference Picture.
 - `TestProject/TestProject.Scripts/SmokeTestScript.cs` calls the script bindings during that run. A new binding is called there.
-- Each engine feature has a Test Layer in `TestProject/source`, opened from `Menu.cpp`. The smoke run opens every layer but does not look at the picture, so what a layer draws is checked by the human.
+- Each engine feature has a Test Layer in `TestProject/source`, opened from `Menu.cpp`. The smoke run opens every layer and, on Windows, compares the pictures of six of them with the Reference Pictures. What AnimationTest, AudioTest, Menu and ImGui show is still checked by the human. A new layer that draws something is added to `PICTURE_LAYERS` (`TestProject/source/DemoUtilities.cpp`) and `LAYERS` (`scripts/pictures.py`).
 
 ## Schema and data changes
 
