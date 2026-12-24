@@ -24,7 +24,7 @@ Fail-fast and logging:
 
 - The check is always evaluated, Debug and Release. Debug also breaks first, which without a debugger may end the process before `abort` (`OrcEngine/include/Orc/Core/Platform.hpp`).
 - Every message is flushed as logged, so the fatal line is on disk before the break. Both build types log Info and up (`OrcEngine/source/Orc/Core/Logger.cpp`).
-- Before `init` or after `deinit`, `ORC_LOG_*` and `ORC_FATAL` dereference a null logger; only the C# overload and `flush` check (`OrcEngine/source/Orc/Core/Logger.cpp`). So none in `getEngineConfig` or in destructors that outlive `Engine` (`OrcEngine/source/Orc/Engine/EntryPoint.cpp`).
+- Before `init` and after `deinit`, every message goes to stderr and not to the log file, so logging in `getEngineConfig` is safe. A failing `init` is fatal and reports there too (`OrcEngine/source/Orc/Core/Logger.cpp`).
 - Keep spdlog in the `.cpp`. A message must be a compile-time fmt string (pass runtime text as `"{}"`); types need an fmt formatter visible at the call. There is no `ORC_LOG_ERROR` macro (`OrcEngine/include/Orc/Core/Logger.hpp`).
 - The log file is truncated at `init` and parent folders are created (`OrcEngine/source/Orc/Core/Logger.cpp`). The path is relative to the working directory; default "log.txt" (`OrcEngine/include/Orc/Engine/Config.hpp`).
 - Sinks are thread-safe, but `init` and `deinit` are not (`OrcEngine/source/Orc/Core/Logger.cpp`).
