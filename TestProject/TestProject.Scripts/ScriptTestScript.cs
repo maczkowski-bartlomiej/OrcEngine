@@ -48,19 +48,19 @@ public class ScriptTestScript : Orc.Script
 	public override void OnUpdate(float deltaTime)
 	{
 		// Keyboard camera controls
-		if (Context.Input.IsKeyPressed(Key.W) || Context.Input.IsKeyPressed(Key.Up))
+		if (Context.Input.IsKeyPressed(Key.W))
 		{
 			Context.Camera.Move(new Vector2f(0f, -250f * deltaTime));
 		}
-		if (Context.Input.IsKeyPressed(Key.S) || Context.Input.IsKeyPressed(Key.Down))
+		if (Context.Input.IsKeyPressed(Key.S))
 		{
 			Context.Camera.Move(new Vector2f(0f, 250f * deltaTime));
 		}
-		if (Context.Input.IsKeyPressed(Key.A) || Context.Input.IsKeyPressed(Key.Left))
+		if (Context.Input.IsKeyPressed(Key.A))
 		{
 			Context.Camera.Move(new Vector2f(-250f * deltaTime, 0f));
 		}
-		if (Context.Input.IsKeyPressed(Key.D) || Context.Input.IsKeyPressed(Key.Right))
+		if (Context.Input.IsKeyPressed(Key.D))
 		{
 			Context.Camera.Move(new Vector2f(250f * deltaTime, 0f));
 		}
@@ -119,7 +119,7 @@ public class ScriptTestScript : Orc.Script
 		m_circle.Rotation = -m_rotation;
 		m_sprite.Rotation = m_rotation * 0.5f;
 
-		m_text.TextString = $"WASD/Arrows: Move | Q/E: Rotate | Scroll/RMB: Zoom/Pan\nSpace: Play SFX | P: Pause/Resume SFX | +/-: Vol ({m_sfxBus.Volume:0.00})\nPaused: {m_sfxBus.IsPaused}";
+		m_text.TextString = $"WASD: Move | Q/E: Rotate | Scroll/RMB: Zoom/Pan\nSpace: Play SFX | P: Pause/Resume SFX | +/-: Vol ({m_sfxBus.Volume:0.00})\nPaused: {m_sfxBus.IsPaused}";
 	}
 
 	public override void OnRender()
