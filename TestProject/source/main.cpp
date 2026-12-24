@@ -1,9 +1,15 @@
 #include <Orc/Orc.hpp>
 
+#include "DemoUtilities.hpp"
 #include "Menu.hpp"
 
 orc::Config orc::getEngineConfig()
 {
+	if (demo::isHiddenRun())
+	{
+		demo::disableCrashDialogs();
+	}
+
 	orc::Config config;
 
 	config.logPath = "logs/TestProject.log";
@@ -13,6 +19,7 @@ orc::Config orc::getEngineConfig()
 	config.videoSettings.width = 800;
 	config.videoSettings.height = 600;
 	config.videoSettings.vsync = true;
+	config.videoSettings.visible = !demo::isHiddenRun();
 
 	config.audioSettings.maxChannels = 512;
 	config.audioSettings.bankPaths.push_back("assets/audio/Music.bank");

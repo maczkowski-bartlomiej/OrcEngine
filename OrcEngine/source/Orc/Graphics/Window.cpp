@@ -178,6 +178,7 @@ void Window::initGLAD()
 
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, OPENGL_MAJOR_VERSION);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, OPENGL_MINOR_VERSION);
+	glfwWindowHint(GLFW_VISIBLE, m_videoSettings.visible ? GLFW_TRUE : GLFW_FALSE);
 
 	m_glfwWindow = glfwCreateWindow(static_cast<int>(m_videoSettings.width), static_cast<int>(m_videoSettings.height), m_videoSettings.title.c_str(), nullptr, nullptr);
 	ORC_FATAL_CHECK(m_glfwWindow != nullptr, "Failed to create GLFW window.");
