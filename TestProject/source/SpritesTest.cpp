@@ -13,40 +13,40 @@ SpritesTest::SpritesTest(orc::LayerContext& layerContext, std::string_view name)
 	orc::Ref<orc::Texture> soldierTexture = m_layerContext.textureResources.getResource("soldier_texture");
 
 	{
-		orc::Sprite shape(soldierTexture, orc::Vector2f(100.0f, 75.0f));
-		shape.setScale(0.5f);
-		m_grid.add(std::move(shape), "Soldier Texture");
+		orc::Sprite sprite(soldierTexture, orc::Vector2f(100.0f, 75.0f));
+		sprite.setScale(0.5f);
+		m_grid.add(std::move(sprite), "Soldier Texture");
 	}
 
 	{
-		orc::Sprite shape(zombieTexture, orc::Vector2f(300.0f, 75.0f));
-		shape.setScale(0.5f);
-		m_grid.add(std::move(shape), "Zombie Texture");
+		orc::Sprite sprite(zombieTexture, orc::Vector2f(300.0f, 75.0f));
+		sprite.setScale(0.5f);
+		m_grid.add(std::move(sprite), "Zombie Texture");
 	}
 
 	{
-		orc::Sprite shape(soldierTexture, orc::Vector2f(500.0f, 75.0f));
-		shape.setScale(0.5f);
-		m_grid.add(std::move(shape), "Soldier + Rotated 45").setRotation(45.0f);
+		orc::Sprite sprite(soldierTexture, orc::Vector2f(500.0f, 75.0f));
+		sprite.setScale(0.5f);
+		m_grid.add(std::move(sprite), "Soldier + Rotated 45").setRotation(45.0f);
 	}
 
 	{
-		orc::Sprite shape(soldierTexture, orc::Vector2f(700.0f, 75.0f));
-		shape.setScale(0.5f);
-		m_grid.add(std::move(shape), "Soldier + Rotating");
+		orc::Sprite sprite(soldierTexture, orc::Vector2f(700.0f, 75.0f));
+		sprite.setScale(0.5f);
+		m_grid.add(std::move(sprite), "Soldier + Rotating");
 	}
 
 	{
-		orc::Sprite shape(soldierTexture, orc::Vector2f(100.0f, 225.0f));
-		shape.setScale(0.5f);
-		shape.setColor(orc::Color(255, 0, 0));
-		m_grid.add(std::move(shape), "Soldier + Red color");
+		orc::Sprite sprite(soldierTexture, orc::Vector2f(100.0f, 225.0f));
+		sprite.setScale(0.5f);
+		sprite.setColor(orc::Color(255, 0, 0));
+		m_grid.add(std::move(sprite), "Soldier + Red color");
 	}
 
 	{
-		orc::Sprite shape(zombieTexture, orc::Vector2f(300.0f, 225.0f));
-		shape.setScale(-0.5f);
-		m_grid.add(std::move(shape), "Zombie + negative 0.5 scaled");
+		orc::Sprite sprite(zombieTexture, orc::Vector2f(300.0f, 225.0f));
+		sprite.setScale(-0.5f);
+		m_grid.add(std::move(sprite), "Zombie + negative 0.5 scaled");
 	}
 }
 
