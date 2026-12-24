@@ -21,7 +21,7 @@ _TABLES: dict[str, dict[str, Any]] = {
     "ui-checker": {"enabled": False, "claude": "sonnet, low", "servers": [], "screen": "1920x1080"},
 }
 _MODEL_KEYS = ("claude", "antigravity")
-_STEP_KEYS = ("name", "run", "in", "filter", "errors", "no_tests")
+_STEP_KEYS = ("name", "run", "in", "filter", "errors", "notes", "no_tests")
 _INSTALL_KEYS = ("run", "in", "missing")
 _TYPE_NAMES = {str: "a text", bool: "true or false", int: "a whole number", list: "a list of texts"}
 
@@ -33,6 +33,7 @@ class Step:
     folder: str
     filter: str | None
     errors: str | None
+    notes: str | None
     no_tests: str | None
 
 
@@ -170,7 +171,7 @@ def _steps(kind: str, entries: Any) -> tuple[Step, ...]:
     for place, entry in _entries(kind, entries, _STEP_KEYS, ("name", "run")):
         if entry["name"] in steps:
             _fail(place, "two steps have this name")
-        for key in ("errors", "no_tests"):
+        for key in ("errors", "notes", "no_tests"):
             _check_regex(place, key, entry.get(key, ""))
         if "{filter}" not in entry.get("filter", "{filter}"):
             _fail(place, "filter must contain {filter}, or the step would ignore the filter it is given")
@@ -182,6 +183,7 @@ def _steps(kind: str, entries: Any) -> tuple[Step, ...]:
             folder=entry.get("in", "."),
             filter=entry.get("filter"),
             errors=entry.get("errors"),
+            notes=entry.get("notes"),
             no_tests=entry.get("no_tests"),
         )
     return tuple(steps.values())

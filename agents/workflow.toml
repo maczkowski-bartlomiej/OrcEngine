@@ -48,6 +48,7 @@ screen = "1920x1080"
 #   in        the folder it runs in; without it the root of the project
 #   filter    optional; appended to run when a filter is given; must contain {filter}, which is its value
 #   errors    optional regex; the matching lines are printed on failure
+#   notes     optional regex; the matching lines are printed, also when the step passes
 #   no_tests  regex that matches the output when no test ran; required in a [[test]] step that has filter.
 #             One match fails the step, so give each test project its own step when the runner reports
 #             "no match" per project

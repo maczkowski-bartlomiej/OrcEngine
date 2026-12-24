@@ -1,0 +1,11 @@
+Print the notes of a step, also when it passes
+
+A step in agents/workflow.toml takes an optional regex `notes`. The lines
+of its output that match are printed whatever the exit code is, each line
+once and at most 30. A note never makes a step fail.
+
+ai.py prints nothing of a step that passes, so a step had no way to
+report something that needs attention but is not a failure. The picture
+check needs this for layers without a Reference Picture.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

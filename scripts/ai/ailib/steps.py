@@ -172,16 +172,24 @@ def _run_logged(
         return lines
 
     log.add(f"{title} (exit {done.code})", done.text)
+    lines = [line.rstrip() for line in done.text.splitlines() if line.strip()]
+    if step and step.notes:
+        for line in _first_lines(_matching(step.notes, lines), log):
+            print(line, flush=True)
     if step and step.no_tests and expression is not None and re.search(step.no_tests, done.text, re.MULTILINE):
         return [f'no tests matched the filter "{expression}"']
     if done.code == 0:
         return []
-    lines = [line.rstrip() for line in done.text.splitlines() if line.strip()]
     if step and step.errors:
-        matching = list(dict.fromkeys(line for line in lines if re.search(step.errors, line)))
+        matching = _matching(step.errors, lines)
         if matching:
             return _first_lines(matching, log)
     return lines[-MAX_LINES:] or [f"no output, exit {done.code}"]
+
+
+def _matching(pattern: str, lines: list[str]) -> list[str]:
+    """The lines that match, each once."""
+    return list(dict.fromkeys(line for line in lines if re.search(pattern, line)))
 
 
 def _split(command: str) -> list[str]:
