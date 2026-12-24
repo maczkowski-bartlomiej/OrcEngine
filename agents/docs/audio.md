@@ -37,3 +37,4 @@ Lifetime and setup:
 - A `Bus` must not be used after `Audio` dies. Destroying it changes nothing in FMOD: volume and pause persist.
 - Each `getBus` allocates a new wrapper (`OrcEngine/source/Orc/Audio/Audio.cpp`). C# must `Dispose` it (`OrcEngine.Scripting/Orc/Bus.cs`).
 - FMOD starts with normal init flags in every build type: no Live Update (`OrcEngine/source/Orc/Audio/Audio.cpp`).
+- The long startup log, speaker mode included, stays on purpose, for diagnosis (`OrcEngine/source/Orc/Audio/Audio.cpp`).

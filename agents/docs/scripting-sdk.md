@@ -34,6 +34,7 @@ Behaviour:
 - Unknown resource, bus or audio event name aborts; it cannot be caught (`OrcEngine/source/Orc/Audio/Audio.cpp`, `OrcEngine/source/Orc/Engine/ResourceHolder.cpp`).
 - Null: names, `Draw` arguments and `Sprite`'s texture throw; `Text` strings become empty; `Texture`/`Font` setters accept null (`OrcEngine.Scripting/Orc/Text.cs`).
 - `TextString`, `Font`, `Texture` getters return the C# cache, not native state (`OrcEngine.Scripting/Orc/Texturable.cs`).
+- `Logger.Fatal` logs twice on purpose: the first line shows where in the script it happened (`OrcEngine.Scripting/Orc/Logger.cs`).
 
 Per-frame cost:
 - String calls allocate closures: `Logger`, `Play`, `GetBus`, `GetResource`, `Text` creation, `TextString` set. `GetBus`/`GetResource` also allocate wrappers: cache them (`OrcEngine.Scripting/Internal/NativeBindings.cs`).

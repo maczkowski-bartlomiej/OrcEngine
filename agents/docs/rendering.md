@@ -22,7 +22,7 @@
 
 - `Vertex` members, the `BufferLayout` in `OrcEngine/source/Orc/Graphics/Renderer.cpp` and `location`s in `TestProject/shaders/composite2d.vert.glsl` match by order, not name. Nothing checks it.
 - `OrcEngine/source/Orc/Graphics/VertexArray.cpp` numbers attributes from 0 for each buffer (a second buffer overwrites the first) and sends all as float attributes; matrix types do not work.
-- `shapeType` in `TestProject/shaders/composite2d.frag.glsl`: 0 sprite and line, 1 rectangle, 2 circle (uses `localPosition`), 3 glyph (red channel is alpha). Rectangle borders assume UVs span 0..1.
+- `shapeType` in `TestProject/shaders/composite2d.frag.glsl`: 0 sprite and line, 1 rectangle, 2 circle (uses `localPosition`), 3 glyph (red channel is alpha). Rectangle borders assume UVs span 0..1. The plain numbers in C++ and in the shader are on purpose: four fixed values, and the shader cannot use a C++ enum.
 - Quad vertex order is top-left, top-right, bottom-left, bottom-right (`OrcEngine/source/Orc/Graphics/Texturable.cpp`, `OrcEngine/source/Orc/Graphics/Renderer.cpp`).
 - 32 texture slots, and 32.0 means untextured. Repeated in `OrcEngine/include/Orc/Graphics/Renderer.hpp`, `OrcEngine/include/Orc/Graphics/Vertex.hpp`, `OrcEngine/source/Orc/Graphics/Text.cpp` and `TestProject/shaders/composite2d.frag.glsl`. Hardware units are only logged.
 - Flush: `endScene`, a 33rd texture, a full batch, a custom-mesh draw, or public `flush()`. `MAX_QUADS` is 2000 but the `>=` test holds 1999 (`OrcEngine/source/Orc/Graphics/Renderer.cpp`).

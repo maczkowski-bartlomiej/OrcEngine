@@ -37,7 +37,7 @@ Events:
 - A new event: the enum, an emit in `Window`, engine handling in `Engine::onEvent`; layers get it through `GameLayer::onEvent` (`OrcEngine/include/Orc/Engine/GameLayer.hpp`). `Event::Invalid` is never emitted.
 
 Adding or reordering a key or button:
-- Change the enum, the GLFW `switch` (a miss silently gives `Invalid`), and `OrcEngine.Scripting/Orc/Key.cs` or `OrcEngine.Scripting/Orc/MouseButton.cs`, which carry explicit numbers.
+- Change the enum, the GLFW `switch` (a miss silently gives `Invalid`), and `OrcEngine.Scripting/Orc/Key.cs` or `OrcEngine.Scripting/Orc/MouseButton.cs`, which carry explicit numbers. The `switch` and the numbered C# lists are written out on purpose: they can be compared line by line.
 - Append at the end. Only `Backspace`=117 and `Extra5`=7 are asserted (`OrcEngine/source/Orc/Script/ScriptInterop.hpp`): a reorder before them, or a wrong C# number, compiles and reads the wrong key.
 - State arrays hold 256 keys and 16 buttons (`OrcEngine/include/Orc/Input/Input.hpp`).
 - `SpecialKeys` field order is repeated in `OrcEngine/source/Orc/Script/ScriptInterop.hpp`, `OrcEngine/source/Orc/Script/Scripting.cpp`, `OrcEngine.Scripting/Internal/InteropTypes.cs` and `OrcEngine.Scripting/Orc/SpecialKeys.cs`.

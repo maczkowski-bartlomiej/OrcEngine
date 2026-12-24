@@ -30,4 +30,5 @@ CMake builds the static library `OrcEngine`, the demo `TestProject` and its C# a
 - C# builds through target `TestProjectScripts` on every build, config as `-c`, output beside the executable. The SDK comes in as a project reference (`CMakeLists.txt`, `TestProject/TestProject.Scripts/TestProject.Scripts.csproj`). `ORC_BUILD_TEST_PROJECT=OFF` skips it.
 - Post-build copies FMOD libraries, `nethost.dll` (Windows only), `TestProject/assets/`, `TestProject/shaders/`, only when the executable relinks (`CMakeLists.txt`).
 - Linux: FMOD is copied under its soname and found through RPATH "$ORIGIN"; Windows needs the FMOD DLLs found at configure (`CMakeLists.txt`, `cmake/FindFMOD.cmake`).
+- The vcpkg fallback without a preset and the search for .NET inside Rider and CLion stay on purpose: removing either loses a feature (`CMakeLists.txt`).
 - Never commit "build/", "bin/", "obj/", "logs/" (ignored by `.gitignore`), nor "vcpkg_installed/" or "cmake-build-debug/" (CLion), which it does not list.
