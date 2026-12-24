@@ -1,0 +1,10 @@
+Delete unused demo assets and the unsafe setting
+
+Remove player.xml and copperplate.ttf, which nothing loads, and
+AllowUnsafeBlocks from TestProject.Scripts, where no script uses unsafe.
+The setting stays in OrcEngine.Scripting, which needs it for interop.
+
+Correct the test-project card: the engine loads player_animation at
+startup, but nothing uses it.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
