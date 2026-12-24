@@ -1,13 +1,21 @@
-"""Runs the TestProject demo through all its layers and checks its log: uv run --no-project scripts/smoke.py [preset]
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pillow>=11"]
+# ///
+"""Runs the TestProject demo through all its layers, checks its log and compares the pictures it saves with the
+Reference Pictures: uv run --no-project scripts/smoke.py [preset]
 
 With ORC_SMOKE_TEST set, the demo opens every layer twice and closes itself. Its window stays hidden, but it still
 needs a desktop session.
 """
 
+import shutil
 import subprocess
 import sys
 
+sys.dont_write_bytecode = True  # Git does not ignore scripts/__pycache__
 import demo
+import pictures
 
 TIMEOUT_SECONDS = 30
 EXPECTED = (
@@ -29,6 +37,11 @@ def main() -> int:
 
     log = demo.folder(preset) / "logs/TestProject.log"
     log.unlink(missing_ok=True)
+    # An error here (a picture that is open in a viewer) stops the run: an old picture must not pass as a new one.
+    new_pictures = pictures.new_pictures(preset)
+    if new_pictures.exists():
+        shutil.rmtree(new_pictures)
+
     problems = []
     with demo.start(preset, smoke_test=True) as process:
         try:
@@ -48,9 +61,15 @@ def main() -> int:
 
     if problems:
         print(text)
-    for problem in problems:
-        print(f"error: {problem}")
-    return 1 if problems else 0
+        for problem in problems:
+            print(f"error: {problem}")
+        return 1
+
+    # Only now: after a crash the missing pictures would hide the cause.
+    lines = pictures.compare(new_pictures, pictures.REFERENCES)
+    for line in lines:
+        print(line)
+    return 1 if any(line.startswith("error: ") for line in lines) else 0
 
 
 if __name__ == "__main__":

@@ -33,9 +33,9 @@ English, for the demo, the log and error messages.
 
 ## Tests
 
-- There are no unit tests. The test step runs `scripts/smoke.py`: it starts the built demo, which opens every layer twice and closes itself, and fails on a crash, an `ERROR` or `FATAL` log line, a timeout or a missing expected log line.
+- There are no unit tests. The test step runs `scripts/smoke.py`: it starts the built demo, which opens every layer twice and closes itself, and fails on a crash, an `ERROR` or `FATAL` log line, a timeout, a missing expected log line, or a picture that is missing or differs from its Reference Picture.
 - `TestProject/TestProject.Scripts/SmokeTestScript.cs` calls the script bindings during that run. A new binding is called there.
-- Each engine feature has a Test Layer in `TestProject/source`, opened from `Menu.cpp`. The smoke run opens every layer but does not look at the picture, so what a layer draws is checked by the human.
+- Each engine feature has a Test Layer in `TestProject/source`, opened from `Menu.cpp`. The smoke run opens every layer and, on Windows, compares the pictures of six of them with the Reference Pictures. What AnimationTest, AudioTest, Menu and ImGui show is still checked by the human. A new layer that draws something is added to `PICTURE_LAYERS` (`TestProject/source/DemoUtilities.cpp`) and `LAYERS` (`scripts/pictures.py`).
 
 ## Schema and data changes
 

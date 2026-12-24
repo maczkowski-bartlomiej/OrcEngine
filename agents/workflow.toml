@@ -89,3 +89,4 @@ errors = '\berror\b|CMake Error|Could NOT find|^FAILED:'
 name = "demo"
 run = "uv run --no-project scripts/smoke.py"
 errors = '^error: |\[(ERROR|FATAL)\]'
+notes = '^note: '

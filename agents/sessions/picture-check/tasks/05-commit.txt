@@ -1,0 +1,12 @@
+Fail the Smoke Test when a picture differs
+
+The smoke run now compares the six pictures it saves with the Reference
+Pictures, so `ai.py test` and `verify` fail when a layer draws something
+else. A layer without a Reference Picture only prints a note, which the
+test step also shows when it passes.
+
+The pictures of the run before are deleted first: a failed capture must
+not pass with an old picture. They are not compared when the run failed
+for another reason, because the missing pictures would hide the cause.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
