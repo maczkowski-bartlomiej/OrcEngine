@@ -36,6 +36,7 @@ Switching layers (`OrcEngine/source/Orc/Engine/GameLayerManager.cpp`):
 Inside a layer (`OrcEngine/source/Orc/Engine/GameLayer.cpp`):
 - `onRender` must open and close its own scene; `renderScripts` then opens another with the layer camera. `addScript` in `onAttach` adds a duplicate per activation.
 - The camera's view size is the window size, not the framebuffer size.
+- The steps around the hooks (`syncCameraWithWindow`, `attachScripts`, `detachScripts`, `updateScripts`, `renderScripts`) and `GameLayerManager::clear` are private, with `Engine` and `GameLayerManager` as friends: games reach both classes and must not break the order. The virtual hooks stay public on purpose.
 
 Resources (`OrcEngine/source/Orc/Engine/ResourceHolder.cpp`):
 - Manifest: top-level `<RESOURCE name path>`; shaders add `path2`; animations use `frame1..N="left,top,width,height"` and `durationMs`. See `TestProject/assets/animations.xml`.

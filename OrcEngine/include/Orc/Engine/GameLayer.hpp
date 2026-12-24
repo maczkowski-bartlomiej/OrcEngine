@@ -25,19 +25,24 @@ public:
 	virtual void onRender() {}
 	virtual void onGuiRender() {}
 
-	void syncCameraWithWindow();
-
 	void addScript(std::string_view typeName);
 
-	// Engine lifecycle dispatch hooks
+protected:
+	LayerContext& m_layerContext;
+	Camera m_camera;
+
+private:
+	// Only these two call the steps below, because their order matters
+	friend class Engine;
+	friend class GameLayerManager;
+
+	void syncCameraWithWindow();
+
 	void attachScripts();
 	void detachScripts();
 	void updateScripts(float deltaTime);
 	void renderScripts();
 
-protected:
-	LayerContext& m_layerContext;
-	Camera m_camera;
 	std::vector<Script> m_scripts;
 	bool m_isAttached = false;
 };

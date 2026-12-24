@@ -16,11 +16,13 @@ public:
 	void setActiveLayer(std::string_view name);
 	void addLayer(std::string_view name, Ref<GameLayer> gameLayer);
 
-	void clear();
-
 	const Ref<GameLayer>& getActiveLayer() const;
 
 private:
+	friend class Engine;
+
+	void clear();
+
 	Ref<GameLayer> m_activeLayer;
 	std::unordered_map<std::string, Ref<GameLayer>, StringViewHash, std::equal_to<>> m_layers;
 };
