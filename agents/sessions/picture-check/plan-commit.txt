@@ -1,0 +1,4 @@
+Plan picture-check
+
+The Smoke Test saves a picture of what six Test Layers draw and compares
+each with the Reference Picture that the human approved; a difference fails.
