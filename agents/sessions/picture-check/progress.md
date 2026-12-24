@@ -8,3 +8,4 @@
 | 04 | Compare and approve pictures | done | 1 |
 | 05 | Fail the Smoke Test when a picture differs | done | 1 |
 | 06 | Card Keeper | done | 1 |
+| 07 | Fix the review findings | done | 1 |

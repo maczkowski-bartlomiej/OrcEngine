@@ -15,6 +15,9 @@ bool isHiddenRun();
 // Sends the messages of the C++ runtime to stderr instead of a dialog that waits for a click.
 void disableCrashDialogs();
 
+// Puts the mouse at the fixed point of the Smoke Test. Every layer calls it in every onUpdate of that run, because the poll at the end of a frame can overwrite the point with the real mouse.
+void fixMousePoint(orc::Input& input);
+
 struct LayerNeighbours
 {
 	std::string_view previous;

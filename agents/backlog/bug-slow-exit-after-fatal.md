@@ -10,8 +10,8 @@ After a `[FATAL]` line the demo takes long to end. Three failing smoke runs took
 
 ## Where
 
-- `OrcEngine/source/Orc/Script/Scripting.cpp`: the place where the failing runs end, as the report of task 02 names it
-- `scripts/smoke.py`: the 30 s timeout and its message
+- `OrcEngine/source/Orc/Script/Scripting.cpp`: `fatalGlue`, where the failing runs end
+- `scripts/smoke.py`: `TIMEOUT_SECONDS`, and `main`, which adds the timeout line
 
 ## Cost
 

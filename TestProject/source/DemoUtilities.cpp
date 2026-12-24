@@ -30,8 +30,7 @@ constexpr std::array<std::string_view, 6> PICTURE_LAYERS = {"CameraTest", "Circl
 // LayerSwitchCheck closes the window at the end of its steps.
 void advanceSmokeTest(orc::LayerContext& layerContext)
 {
-	// Every frame, because the poll at the end of a frame can overwrite it with the real mouse. SmokeTestScript checks this point.
-	layerContext.input.setMousePosition(600.0f, 100.0f);
+	fixMousePoint(layerContext.input);
 
 	constexpr size_t FRAMES_PER_LAYER = 5;
 	constexpr size_t ROUNDS = 2;
@@ -104,6 +103,12 @@ void disableCrashDialogs()
 	_CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
 	_CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
 #endif
+}
+
+void fixMousePoint(orc::Input& input)
+{
+	// SmokeTestScript checks this point
+	input.setMousePosition(600.0f, 100.0f);
 }
 
 LayerNeighbours getLayerNeighbours(std::string_view name)

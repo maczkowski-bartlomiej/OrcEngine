@@ -63,13 +63,12 @@ def main() -> int:
         print(text)
         for problem in problems:
             print(f"error: {problem}")
-        return 1
 
-    # Only now: after a crash the missing pictures would hide the cause.
+    # Last: after a crash the lines about missing pictures would hide the cause.
     lines = pictures.compare(new_pictures, pictures.REFERENCES)
     for line in lines:
         print(line)
-    return 1 if any(line.startswith("error: ") for line in lines) else 0
+    return 1 if problems or any(line.startswith("error: ") for line in lines) else 0
 
 
 if __name__ == "__main__":

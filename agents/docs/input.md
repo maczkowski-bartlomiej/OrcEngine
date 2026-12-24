@@ -14,7 +14,7 @@ Polled keyboard and mouse state, fed by the window, plus the window `Event` enum
 
 ## Relationships
 
-- Only `Window` writes state, through `beginFrame`, `setMousePosition` (seeds position, so the first delta is not a jump) and the `on*` functions (`OrcEngine/source/Orc/Graphics/Window.cpp`). They are public and layers get a non-const `Input&` (`OrcEngine/include/Orc/Engine/LayerContext.hpp`), so this is convention. One exception: in the Smoke Test the demo calls `setMousePosition` in every frame of a Test Layer (`TestProject/source/DemoUtilities.cpp`). `reset` has no caller.
+- Only `Window` writes state, through `beginFrame`, `setMousePosition` (seeds position, so the first delta is not a jump) and the `on*` functions (`OrcEngine/source/Orc/Graphics/Window.cpp`). They are public and layers get a non-const `Input&` (`OrcEngine/include/Orc/Engine/LayerContext.hpp`), so this is convention. One exception: in the Smoke Test the demo calls `setMousePosition` in every frame (`TestProject/source/DemoUtilities.cpp`). `reset` has no caller.
 - C# only reads (`OrcEngine.Scripting/Orc/Input.cs`, glue in `OrcEngine/source/Orc/Script/Scripting.cpp`). Scripts receive no `Event` (`OrcEngine.Scripting/Orc/Script.cs`).
 - ImGui chains to the `Window` callbacks and nothing checks `WantCapture*`: clicks, keys and scroll used by ImGui also reach layers and scripts (`OrcEngine/source/Orc/Graphics/Gui.cpp`).
 

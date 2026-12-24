@@ -36,7 +36,7 @@ Framebuffer::~Framebuffer()
 	glDeleteRenderbuffers(1, &m_colorBufferID);
 }
 
-void Framebuffer::bind()
+void Framebuffer::bind() const
 {
 	glBindFramebuffer(GL_FRAMEBUFFER, m_rendererID);
 }

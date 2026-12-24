@@ -11,8 +11,8 @@ public class SmokeTestScript : Orc.Script
 	// Equals the frame time in getEngineConfig in TestProject/source/main.cpp
 	private const float FIXED_FRAME_TIME = 1f / 60f;
 
-	// Equals the mouse point in advanceSmokeTest in TestProject/source/DemoUtilities.cpp
-	private static readonly Vector2f FIXED_MOUSE_POINT = new Vector2f(600f, 100f);
+	// Equals the mouse point in fixMousePoint in TestProject/source/DemoUtilities.cpp
+	private static readonly Vector2f s_fixedMousePoint = new Vector2f(600f, 100f);
 
 	private bool m_loggedLifecycle;
 	private bool m_isAttached;
@@ -70,7 +70,7 @@ public class SmokeTestScript : Orc.Script
 
 		// The run is repeatable only when nothing depends on real time or on the real mouse
 		Check(deltaTime == FIXED_FRAME_TIME, $"the frame time is {deltaTime}, not {FIXED_FRAME_TIME}");
-		Check(Context.Input.MousePosition == FIXED_MOUSE_POINT, $"the mouse is at {Context.Input.MousePosition}, not {FIXED_MOUSE_POINT}");
+		Check(Context.Input.MousePosition == s_fixedMousePoint, $"the mouse is at {Context.Input.MousePosition}, not {s_fixedMousePoint}");
 
 		// Query keyboard and mouse state without needing input
 		_ = Context.Input.IsKeyPressed(Key.Space);

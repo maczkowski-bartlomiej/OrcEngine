@@ -1,5 +1,7 @@
 #include "LayerSwitchCheck.hpp"
 
+#include "DemoUtilities.hpp"
+
 #include <cstddef>
 #include <iterator>
 
@@ -87,6 +89,7 @@ void LayerSwitchCheck::onDetach()
 
 void LayerSwitchCheck::onUpdate(float deltaTime)
 {
+	demo::fixMousePoint(m_layerContext.input);
 	record("onUpdate");
 }
 

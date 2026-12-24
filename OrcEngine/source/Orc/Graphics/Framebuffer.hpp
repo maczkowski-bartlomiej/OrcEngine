@@ -17,7 +17,7 @@ public:
 	Framebuffer(Framebuffer&&) = delete;
 	Framebuffer& operator=(Framebuffer&&) = delete;
 
-	void bind();
+	void bind() const;
 	static void bindWindow();
 
 	Picture read() const;
