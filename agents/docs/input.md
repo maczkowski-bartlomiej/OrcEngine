@@ -28,7 +28,7 @@ State (`OrcEngine/source/Orc/Input/Input.cpp`):
 
 Feeding (`OrcEngine/source/Orc/Graphics/Window.cpp`):
 - Key repeat (`GLFW_REPEAT`) is ignored.
-- Modifiers are the `mods` of the last key press or release, unknown keys included; mouse events do not update them. `capsLock`/`numLock` need `GLFW_LOCK_KEY_MODS`, which is never set, so they stay false.
+- Modifiers are the `mods` of the last key press or release, unknown keys included; mouse events do not update them. So `capsLock`/`numLock` read false until the first key event, even when the lock is on.
 - No focus callback here; GLFW itself sends releases for held keys and buttons on focus loss.
 - Mouse position is in window coordinates (top left, y down): not framebuffer pixels, not world. No screen-to-world helper exists. It equals world only with Camera position 0, zoom 1, rotation 0 (`OrcEngine/source/Orc/Graphics/Camera.cpp`).
 

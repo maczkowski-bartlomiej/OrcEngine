@@ -197,6 +197,7 @@ void Window::initGLAD()
 
 	ORC_LOG_INFO("Graphics:\n\tOpenGL version: {}.{}\n\tVendor: {}\n\tRenderer: {}", OPENGL_MAJOR_VERSION, OPENGL_MINOR_VERSION, reinterpret_cast<const char*>(glGetString(GL_VENDOR)), reinterpret_cast<const char*>(glGetString(GL_RENDERER)));
 
+	glfwSetInputMode(m_glfwWindow, GLFW_LOCK_KEY_MODS, GLFW_TRUE); // without it, key events never report Caps Lock and Num Lock
 	setCallbacks();
 	setVsync(m_videoSettings.vsync);
 }
