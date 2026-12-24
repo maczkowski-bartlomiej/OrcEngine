@@ -65,11 +65,11 @@ public class ScriptTestScript : Orc.Script
 		}
 		if (Context.Input.IsKeyPressed(Key.Q))
 		{
-			Context.Camera.Rotate(-CAMERA_ROTATION_SPEED * deltaTime);
+			Context.Camera.Rotate(CAMERA_ROTATION_SPEED * deltaTime);
 		}
 		if (Context.Input.IsKeyPressed(Key.E))
 		{
-			Context.Camera.Rotate(CAMERA_ROTATION_SPEED * deltaTime);
+			Context.Camera.Rotate(-CAMERA_ROTATION_SPEED * deltaTime);
 		}
 
 		// Mouse camera controls

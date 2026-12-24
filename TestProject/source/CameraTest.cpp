@@ -1,5 +1,15 @@
 #include "CameraTest.hpp"
 
+#include <cmath>
+#include <numbers>
+
+namespace {
+
+constexpr float CAMERA_MOVE_SPEED = 250.0f; // pixels per second
+constexpr float CAMERA_ROTATION_SPEED = std::numbers::pi_v<float> / 4.0f; // radians per second
+
+}
+
 CameraTest::CameraTest(orc::LayerContext& layerContext, std::string_view name)
 	: TestLayer(layerContext, name)
 {
@@ -14,38 +24,35 @@ CameraTest::CameraTest(orc::LayerContext& layerContext, std::string_view name)
 void CameraTest::update(float deltaTime)
 {
 	const float scrollY = m_layerContext.input.getMouseScrollDelta().y;
-	if (scrollY > 0.0f)
-	{
-		m_camera.zoom(1.01f);
-	}
-	else if (scrollY < 0.0f)
-	{
-		m_camera.zoom(1.0f / 1.01f);
-	}
+	// A scroll step is a single event: with deltaTime the zoom would depend on the frame rate
+	m_camera.zoom(std::pow(1.1f, scrollY));
+
+	const float moveStep = CAMERA_MOVE_SPEED * deltaTime;
+	const float rotationStep = CAMERA_ROTATION_SPEED * deltaTime;
 
 	if (m_layerContext.input.isKeyPressed(orc::Keyboard::Key::Q))
 	{
-		m_camera.rotate(0.1f);
+		m_camera.rotate(rotationStep);
 	}
 	if (m_layerContext.input.isKeyPressed(orc::Keyboard::Key::E))
 	{
-		m_camera.rotate(-0.1f);
+		m_camera.rotate(-rotationStep);
 	}
 	if (m_layerContext.input.isKeyPressed(orc::Keyboard::Key::W))
 	{
-		m_camera.move(0.0f, -10.0f);
+		m_camera.move(0.0f, -moveStep);
 	}
 	if (m_layerContext.input.isKeyPressed(orc::Keyboard::Key::S))
 	{
-		m_camera.move(0.0f, 10.0f);
+		m_camera.move(0.0f, moveStep);
 	}
 	if (m_layerContext.input.isKeyPressed(orc::Keyboard::Key::A))
 	{
-		m_camera.move(-10.0f, 0.0f);
+		m_camera.move(-moveStep, 0.0f);
 	}
 	if (m_layerContext.input.isKeyPressed(orc::Keyboard::Key::D))
 	{
-		m_camera.move(10.0f, 0.0f);
+		m_camera.move(moveStep, 0.0f);
 	}
 }
 
@@ -60,7 +67,7 @@ void CameraTest::renderGui()
 	ImGui::Begin("Camera control help");
 	{
 		ImGui::Text("Q - rotate counterclockwise");
-		ImGui::Text("Q - rotate clockwise");
+		ImGui::Text("E - rotate clockwise");
 		ImGui::Text("W - move up");
 		ImGui::Text("S - move down");
 		ImGui::Text("A - move left");

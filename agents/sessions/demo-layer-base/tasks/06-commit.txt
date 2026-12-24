@@ -1,0 +1,13 @@
+Make the camera demo controls independent of frame rate
+
+CameraTest moved and rotated by a fixed step per frame, so its speed
+depended on the frame rate. It now moves 250 pixels and rotates 45
+degrees per second. A scroll step zooms by a factor of 1.1, without
+deltaTime, because a scroll step is a single event.
+
+Q and E turned the picture in opposite directions in the two camera
+demos. ScriptTestScript now matches CameraTest: Q turns it
+counterclockwise, E clockwise. The help text of CameraTest named Q
+twice; its second line now names E.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
