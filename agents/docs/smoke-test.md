@@ -1,0 +1,23 @@
+# smoke-test
+
+## Purpose
+
+The automated run of the demo, started with `ORC_SMOKE_TEST` set: it opens every layer, calls the script bindings and checks layer switches, then closes itself. The demo itself is in [test-project](test-project.md).
+
+## Key types
+
+- `SmokeTestScript` (`TestProject/TestProject.Scripts/SmokeTestScript.cs`): attached to `Menu`.
+- `LayerSwitchCheck` (`TestProject/source/LayerSwitchCheck.cpp`): only in the smoke run, registered three times (`LayerSwitchA`, `LayerSwitchB`, `LayerSwitchC`). Checks every hook call of the three against one table of steps, some of which request a layer or close the window: several requests in one frame, requests in `onAttach` and `onDetach`, and one when the window closes. A new case for layer switches goes into that table.
+
+## Relationships
+
+- `scripts/smoke.py` runs the demo and checks the result. It is the `[[test]]` step in `agents/workflow.toml`, so `ai.py verify` includes it.
+- The rules that `LayerSwitchCheck` checks are in [layers](layers.md).
+
+## Rules
+
+- `Menu` attaches `SmokeTestScript` only in a smoke run; every frame it calls input, bus, camera and drawing bindings. Its `OnAttach` checks values with `Check`, which aborts the run.
+- `SmokeTestScript` also checks that it is called only while attached, and that each visit to `Menu` has 5 updates and renders (the same number as `FRAMES_PER_LAYER` in `TestProject/source/DemoUtilities.cpp`).
+- With `ORC_SMOKE_TEST` set, `handleLayerNavigation` opens every layer in `LAYER_NAMES` twice for a few frames each, ignores Left/Right and then requests `LayerSwitchA`. So every layer in `LAYER_NAMES` must call it in `onUpdate`, or the tour stops there (`TestProject/source/DemoUtilities.cpp`). `LayerSwitchCheck` closes the window at its last frame.
+- A layer only for the Smoke Test is registered in the `isSmokeTest()` block of `Menu` (`TestProject/source/Menu.cpp`) and stays out of `LAYER_NAMES` and the ring.
+- Pass: exit code 0, no ERROR or FATAL line, and the log has the lines in `EXPECTED` (`scripts/smoke.py`). What a layer draws is not checked.

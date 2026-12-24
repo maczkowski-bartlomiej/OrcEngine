@@ -1,1 +1,2 @@
 - 01: MSVC warning C4996 for `getenv` in `TestProject/source/DemoUtilities.cpp` -> backlog: bug-getenv-warning.md
+- 03: one build failed once with `LNK1104: cannot open file 'TestProject.exe'`, the same build then passed; cause not found -> human
