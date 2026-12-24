@@ -11,6 +11,7 @@ OrcEngine is a reusable 2D game engine: batched rendering, text, input, FMOD aud
 - C++20 with CMake presets and Ninja; packages from vcpkg (`vcpkg.json`). The FMOD Engine SDK is installed by hand and found through `FMOD_ROOT`.
 - C# on .NET 10 (`OrcEngine.Scripting`, `TestProject.Scripts`). CMake builds both C# projects into the folder of the demo.
 - OpenGL 4.6 core profile.
+- The scripts are Python and run with `uv`. `scripts/pictures.py` and `scripts/smoke.py` need Pillow, which `uv` downloads the first time.
 - Supported: Windows x64 (MSVC) and Linux x86_64 (GCC or Clang). This checkout is developed on Windows 11 with PowerShell 7 and Visual Studio 18.
 
 ## UI language
@@ -22,6 +23,7 @@ English, for the demo, the log and error messages.
 - Never install, move or update FMOD, vcpkg, Visual Studio or .NET. When something is missing, say what and stop.
 - Never copy headers, libraries or DLLs of the FMOD SDK into the repository: its licence does not allow it.
 - Never change the files in `TestProject/assets` (audio banks, fonts, textures) unless the task asks for it.
+- Never run `scripts/pictures.py approve`, and never add, change or delete a PNG in `TestProject/reference` in any other way. Only the human approves a Reference Picture: an agent could otherwise hide its own bug.
 
 ## Never read
 
