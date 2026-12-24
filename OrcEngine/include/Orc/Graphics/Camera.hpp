@@ -18,7 +18,7 @@ public:
 	void setViewportSize(const FloatRect& viewport);
 	void setViewportSize(float left, float top, float width, float height);
 
-	void zoom(float zoom);
+	void zoom(float factor);
 	void rotate(float angle);
 	void move(float x, float y);
 	void move(const Vector2f& offset);

@@ -9,6 +9,12 @@ public class SmokeTestScript : Orc.Script
 
 	public override void OnAttach()
 	{
+		// ApplyZoom multiplies, like ApplyScale
+		Context.Camera.Zoom = 2f;
+		Context.Camera.ApplyZoom(1.5f);
+		Check(Context.Camera.Zoom == 3f, $"Camera.ApplyZoom(1.5) made a zoom of 2 into {Context.Camera.Zoom}");
+		Context.Camera.Zoom = 1f;
+
 		// A new size, radius or texture rect takes effect at once, also after the bounds were read
 		using (var rect = new Rectangle(new Vector2f(10f, 10f), new Vector2f(30f, 30f), Color.Red))
 		{
@@ -61,7 +67,7 @@ public class SmokeTestScript : Orc.Script
 
 		Context.Camera.Move(new Vector2f(5f, 5f));
 		Context.Camera.Rotate(0.1f);
-		Context.Camera.ApplyZoom(0.1f);
+		Context.Camera.ApplyZoom(1.1f);
 
 		Context.Camera.Position = originalPos;
 		Context.Camera.Rotation = originalRot;

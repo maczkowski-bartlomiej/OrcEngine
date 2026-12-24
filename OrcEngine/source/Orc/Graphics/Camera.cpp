@@ -1,5 +1,6 @@
 #include "Graphics/Camera.hpp"
 
+#include "Core/Debug.hpp"
 #include "Core/Types.hpp"
 
 namespace orc {
@@ -18,6 +19,8 @@ Camera::Camera(float left, float top, float width, float height)
 
 void Camera::setZoom(float zoom)
 {
+	ORC_FATAL_CHECK(zoom > 0.0f, "Camera zoom must be greater than 0, but is {}.", zoom);
+
 	m_zoom = zoom;
 	recalculateViewMatrix();
 }
@@ -52,9 +55,9 @@ void Camera::setViewportSize(float left, float top, float width, float height)
 	recalculateViewMatrix();
 }
 
-void Camera::zoom(float zoom)
+void Camera::zoom(float factor)
 {
-	setZoom(m_zoom + zoom);
+	setZoom(m_zoom * factor);
 }
 
 void Camera::rotate(float angle)

@@ -6,7 +6,6 @@ namespace TestProject.Scripts;
 public class ScriptTestScript : Orc.Script
 {
 	private const float CAMERA_ROTATION_SPEED = MathF.PI / 4f; // radians per second; drawables use degrees
-	private const float MIN_CAMERA_ZOOM = 0.1f;
 
 	private readonly Rectangle m_rectangle;
 	private readonly Circle m_circle;
@@ -79,12 +78,7 @@ public class ScriptTestScript : Orc.Script
 			Vector2f mouseDelta = Context.Input.MouseDelta;
 			Context.Camera.Move(new Vector2f(-mouseDelta.X, -mouseDelta.Y));
 		}
-		Vector2f scrollDelta = Context.Input.MouseScrollDelta;
-		if (scrollDelta.Y != 0f)
-		{
-			// A zoom of zero or less would collapse or flip the picture
-			Context.Camera.Zoom = MathF.Max(MIN_CAMERA_ZOOM, Context.Camera.Zoom + scrollDelta.Y * 0.1f);
-		}
+		Context.Camera.ApplyZoom(MathF.Pow(1.1f, Context.Input.MouseScrollDelta.Y));
 
 		// Audio playback on key press
 		if (Context.Input.WasKeyJustPressed(Key.Space))

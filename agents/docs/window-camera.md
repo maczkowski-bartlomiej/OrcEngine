@@ -36,7 +36,7 @@ Camera (`OrcEngine/source/Orc/Graphics/Camera.cpp`):
 - Position is an offset in pixels, +y down: (0,0) shows the rect from the origin. Zoom and rotation pivot on world point position + c (screen centre).
 - c ignores the view's `left`/`top`; non-zero values move the pivot off centre. The engine passes 0 (`OrcEngine/source/Orc/Engine/GameLayer.cpp`).
 - Rotation is radians, unwrapped; positive turns the picture counterclockwise.
-- `zoom(x)` and C# `ApplyZoom(factor)` ADD to zoom; they do not multiply (`OrcEngine.Scripting/Orc/Camera.cs`). No clamp: 0 collapses the picture, negative turns it 180 degrees.
+- `zoom(factor)` and C# `ApplyZoom(factor)` multiply the zoom, like `scale` (`OrcEngine.Scripting/Orc/Camera.cs`). A zoom of 0 or less is fatal.
 - No screen-to-world or world-to-screen conversion exists (`OrcEngine/include/Orc/Graphics/Camera.hpp`).
 - Position starts at 0 only through `GLM_FORCE_CTOR_INIT` (`OrcEngine/include/Orc/Core/Types.hpp`).
 

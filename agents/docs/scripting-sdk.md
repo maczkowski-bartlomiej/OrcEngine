@@ -27,7 +27,7 @@ New wrapper or property:
 - `Transformable`/`Texturable` constructors are internal: game code cannot subclass them (`OrcEngine.Scripting/Orc/Transformable.cs`).
 
 Behaviour:
-- `Camera.ApplyZoom(f)` adds `f` to the zoom; it does not multiply. Camera angles are radians, drawable angles degrees (`OrcEngine/source/Orc/Graphics/Camera.cpp`).
+- `Camera.ApplyZoom(f)` multiplies the zoom; a zoom of 0 or less aborts. Camera angles are radians, drawable angles degrees (`OrcEngine/source/Orc/Graphics/Camera.cpp`).
 - `BorderThickness` and `InnerRadius` are fractions, not pixels; values outside 0..1 are accepted, not clamped (`TestProject/shaders/composite2d.frag.glsl`).
 - `new Color()` is white, `default(Color)` is transparent black (`OrcEngine.Scripting/Orc/Color.cs`).
 - Draw only in `OnRender`, inside its Scene Scope (`OrcEngine/source/Orc/Graphics/Renderer.cpp`).

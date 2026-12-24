@@ -34,11 +34,11 @@ void CameraTest::onUpdate(float deltaTime)
 	const float scrollY = m_layerContext.input.getMouseScrollDelta().y;
 	if (scrollY > 0.0f)
 	{
-		m_camera.zoom(0.01f);
+		m_camera.zoom(1.01f);
 	}
 	else if (scrollY < 0.0f)
 	{
-		m_camera.zoom(-0.01f);
+		m_camera.zoom(1.0f / 1.01f);
 	}
 
 	if (m_layerContext.input.isKeyPressed(orc::Keyboard::Key::Q))
