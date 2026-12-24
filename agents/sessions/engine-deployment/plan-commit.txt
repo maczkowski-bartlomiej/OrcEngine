@@ -1,0 +1,4 @@
+Plan engine-deployment
+
+A game includes the engine as a subfolder and gets every run-time file from one CMake function, on every build.
+The build takes the newest .NET 10 host pack, and the leftovers in the build files, Core and Config go.
