@@ -1,5 +1,7 @@
 #include "DemoUtilities.hpp"
 
+#include "LayerSwitchCheck.hpp"
+
 #include <array>
 #include <cstdlib>
 
@@ -11,7 +13,8 @@ namespace {
 
 constexpr std::array<const char*, 9> LAYER_NAMES = {"AnimationTest", "AudioTest", "CameraTest", "CirclesTest", "Menu", "InputTest", "RectanglesTest", "SpritesTest", "ScriptTest"};
 
-// Opens every layer in turn, twice, and then closes the window. Leaks often show only on the second visit.
+// Opens every layer in turn, twice, and then requests the first layer of LayerSwitchCheck. Leaks often show only on the second visit.
+// LayerSwitchCheck closes the window at the end of its steps.
 void advanceSmokeTest(orc::LayerContext& layerContext)
 {
 	constexpr size_t FRAMES_PER_LAYER = 5;
@@ -26,12 +29,12 @@ void advanceSmokeTest(orc::LayerContext& layerContext)
 	const size_t visit = frame / FRAMES_PER_LAYER - 1;
 	if (visit < ROUNDS * LAYER_NAMES.size())
 	{
-		layerContext.gameLayerManager.setActiveLayer(LAYER_NAMES[visit % LAYER_NAMES.size()]);
+		layerContext.gameLayerManager.requestActiveLayer(LAYER_NAMES[visit % LAYER_NAMES.size()]);
 	}
 	else
 	{
 		ORC_LOG_INFO("Smoke test: every layer opened {} times", ROUNDS);
-		layerContext.window.close();
+		layerContext.gameLayerManager.requestActiveLayer(LayerSwitchCheck::NAMES.front());
 	}
 }
 
@@ -50,7 +53,7 @@ void renderNavigationMenu(orc::GameLayerManager& gameLayerManager)
 		{
 			if (ImGui::Button(name, {200, 50}))
 			{
-				gameLayerManager.setActiveLayer(name);
+				gameLayerManager.requestActiveLayer(name);
 			}
 		}
 	}
@@ -85,11 +88,11 @@ void handleLayerNavigation(orc::LayerContext& layerContext, std::string_view pre
 	}
 	else if (layerContext.input.wasKeyJustPressed(orc::Keyboard::Key::Left))
 	{
-		layerContext.gameLayerManager.setActiveLayer(prevLayer);
+		layerContext.gameLayerManager.requestActiveLayer(prevLayer);
 	}
 	else if (layerContext.input.wasKeyJustPressed(orc::Keyboard::Key::Right))
 	{
-		layerContext.gameLayerManager.setActiveLayer(nextLayer);
+		layerContext.gameLayerManager.requestActiveLayer(nextLayer);
 	}
 }
 

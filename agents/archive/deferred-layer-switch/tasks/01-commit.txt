@@ -1,0 +1,11 @@
+Make the lifecycle steps of the layers private
+
+The steps that sync the camera and attach, update, render and detach the
+Scripts of a GameLayer are now private, as are its script list and
+attached flag. GameLayerManager::clear is private too. Engine and
+GameLayerManager get access as friends.
+
+Games can reach both classes and could call these steps out of order.
+Only access changes; the behaviour stays the same.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

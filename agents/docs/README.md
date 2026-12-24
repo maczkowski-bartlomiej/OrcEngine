@@ -5,7 +5,8 @@ One card per module or concept, at most 4096 bytes. Read this index, then only t
 | Card | Covers | Code |
 | :--- | :--- | :--- |
 | [architecture](architecture.md) | How the parts fit together: entry, start, frame, C++ to C#, rules for all modules | the whole project |
-| [engine](engine.md) | Startup, shutdown, frame loop, layers, events, XML resources | `OrcEngine/source/Orc/Engine/` |
+| [engine](engine.md) | Startup, shutdown, frame loop, events, XML resources | `OrcEngine/source/Orc/Engine/` |
+| [layers](layers.md) | Game layers: hooks, switching, order of attach and detach | `OrcEngine/source/Orc/Engine/` |
 | [rendering](rendering.md) | Quad batching, scenes, texture slots, vertex layout, shaders | `OrcEngine/source/Orc/Graphics/`, `TestProject/shaders/` |
 | [drawables](drawables.md) | Sprites, shapes, text, textures, fonts, animation | `OrcEngine/source/Orc/Graphics/` |
 | [scripting-interop](scripting-interop.md) | .NET hosting, C++/C# tables, adding a binding, handle ownership | `OrcEngine/source/Orc/Script/`, `OrcEngine.Scripting/Internal/` |
@@ -14,7 +15,8 @@ One card per module or concept, at most 4096 bytes. Read this index, then only t
 | [input](input.md) | Keyboard and mouse state, adding a key, window events | `OrcEngine/source/Orc/Input/`, `OrcEngine/include/Orc/Events/` |
 | [audio](audio.md) | FMOD banks, playing events, buses | `OrcEngine/source/Orc/Audio/` |
 | [core](core.md) | Logging, fail-fast, clock, random, math aliases, headers | `OrcEngine/include/Orc/Core/`, `OrcEngine/source/Orc/Core/` |
-| [test-project](test-project.md) | Demo layers, adding one, names it depends on, smoke test | `TestProject/` |
+| [test-project](test-project.md) | Demo layers, adding one, names it depends on, running it | `TestProject/` |
+| [smoke-test](smoke-test.md) | The automated run of the demo: tour, script and layer switch checks, pass rules | `scripts/smoke.py`, `TestProject/` |
 | [build](build.md) | Presets, dependencies, C# build, copy steps | `CMakeLists.txt`, `CMakePresets.json`, `cmake/`, `vcpkg.json` |
 
 ## Card shape
