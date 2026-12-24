@@ -29,6 +29,7 @@ void Texturable::setTexture(Ref<Texture> texture)
 void Texturable::setTextureRect(const FloatRect& textureRect)
 {
 	m_textureRect = textureRect;
+	m_isVertexPositionsUpdateNeeded = true;
 	updateVerticesTexCoords();
 }
 

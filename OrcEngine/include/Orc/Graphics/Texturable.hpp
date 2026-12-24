@@ -35,13 +35,12 @@ protected:
 	FloatRect m_textureRect;
 	mutable FloatRect m_globalRect;
 	mutable std::array<Vertex, 4> m_vertices;
+	mutable bool m_isVertexPositionsUpdateNeeded = true;
 
 private:
 	void calculateGlobalRect() const;
 	void updateVerticesTexCoords() const;
 	void onTransformChangeCallback() override;
-
-	mutable bool m_isVertexPositionsUpdateNeeded = true;
 };
 
 }

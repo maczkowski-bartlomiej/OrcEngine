@@ -48,6 +48,7 @@ void Rectangle::setBorderColor(const Color& borderColor)
 void Rectangle::setSize(const Vector2f& size)
 {
 	m_size = size;
+	m_isVertexPositionsUpdateNeeded = true;
 }
 
 void Rectangle::setBorderThickness(float borderThickness)

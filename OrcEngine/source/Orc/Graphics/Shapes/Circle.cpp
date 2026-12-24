@@ -55,6 +55,7 @@ void Circle::setBorderColor(const Color& borderColor)
 void Circle::setRadius(float radius)
 {
 	m_radius = std::abs(radius);
+	m_isVertexPositionsUpdateNeeded = true;
 
 	for (auto& vertex : m_vertices)
 	{

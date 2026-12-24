@@ -22,7 +22,7 @@ What a game draws (Sprite, Rectangle, Circle, Text), with their textures, fonts 
 ## Rules
 
 - Pixels, +y down (`OrcEngine/source/Orc/Graphics/Camera.cpp`). Matrix is position * rotation * -origin * scale, so origin is in scaled pixels. Degrees (Camera uses radians), wrapped to [0,360); negative scale is made positive, so no mirroring (`OrcEngine/source/Orc/Graphics/Transformable.cpp`).
-- Stale geometry: only transform setters dirty a `Texturable`. `setSize`, `setRadius`, `setTextureRect` (so animation too) do not: after the first `getVertices`/`getGlobalRect`, quad size and bounds stay old until a transform setter runs (`OrcEngine/source/Orc/Graphics/Texturable.cpp`).
+- `Texturable` caches quad positions and bounds. A setter that changes the quad's size must set `m_isVertexPositionsUpdateNeeded`, as `setSize`, `setRadius` and `setTextureRect` do (`OrcEngine/include/Orc/Graphics/Texturable.hpp`).
 - Texture rects are image pixels from top-left; no flip on load. `setTexture` resets the rect to the whole image (`OrcEngine/source/Orc/Graphics/Texturable.cpp`, `OrcEngine/source/Orc/Graphics/Texture.cpp`).
 - Sprite local rect is the texture rect including `left`/`top`, but its quad starts at 0,0: global bounds of a sub-rect sprite are offset (`OrcEngine/source/Orc/Graphics/Sprite.cpp`).
 - Rectangle border thickness is a 0..1 fraction in UV space: uneven on non-squares, wrong with a sub-rect. Circle border and `innerRadius` (hole) are fractions of the radius. Unset origin puts a circle's position at its box's top-left. Borders default to white (`TestProject/shaders/composite2d.frag.glsl`, `OrcEngine/source/Orc/Graphics/Shapes/Circle.cpp`, `OrcEngine/include/Orc/Graphics/Vertex.hpp`).

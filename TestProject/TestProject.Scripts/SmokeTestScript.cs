@@ -1,3 +1,4 @@
+using System;
 using Orc;
 
 namespace TestProject.Scripts;
@@ -5,6 +6,29 @@ namespace TestProject.Scripts;
 public class SmokeTestScript : Orc.Script
 {
 	private bool m_loggedLifecycle;
+
+	public override void OnAttach()
+	{
+		// A new size, radius or texture rect takes effect at once, also after the bounds were read
+		using (var rect = new Rectangle(new Vector2f(10f, 10f), new Vector2f(30f, 30f), Color.Red))
+		{
+			_ = rect.GlobalRect;
+			rect.Size = new Vector2f(50f, 60f);
+			Check(rect.GlobalRect == new FloatRect(10f, 10f, 50f, 60f), $"Rectangle.Size left the bounds at {rect.GlobalRect}");
+		}
+		using (var circle = new Circle(new Vector2f(50f, 50f), 15f, Color.Blue))
+		{
+			_ = circle.GlobalRect;
+			circle.Radius = 20f;
+			Check(circle.GlobalRect == new FloatRect(50f, 50f, 40f, 40f), $"Circle.Radius left the bounds at {circle.GlobalRect}");
+		}
+		using (var sprite = new Sprite(Context.TextureResources.GetResource("small_texture"), new Vector2f(70f, 10f)))
+		{
+			_ = sprite.GlobalRect;
+			sprite.TextureRect = new FloatRect(0f, 0f, 20f, 15f);
+			Check(sprite.GlobalRect == new FloatRect(70f, 10f, 20f, 15f), $"Sprite.TextureRect left the bounds at {sprite.GlobalRect}");
+		}
+	}
 
 	public override void OnUpdate(float deltaTime)
 	{
@@ -90,6 +114,14 @@ public class SmokeTestScript : Orc.Script
 		{
 			Orc.Logger.Info("SmokeTestScript: lifecycle OK");
 			m_loggedLifecycle = true;
+		}
+	}
+
+	private static void Check(bool condition, string message)
+	{
+		if (!condition)
+		{
+			throw new InvalidOperationException($"Smoke test: {message}");
 		}
 	}
 }
