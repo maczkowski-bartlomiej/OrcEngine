@@ -1,0 +1,12 @@
+Put the three demo grids on one LabeledGrid
+
+CirclesTest, RectanglesTest and SpritesTest each had their own GridItem,
+item list and draw loop, and placed all 29 labels by hand at the same
+offset. demo::LabeledGrid now centres the origin, places the label and
+draws the cells and the grid lines. createShowcaseLabel is renamed to
+createGridLabel, because only the grid uses it.
+
+The cell "Black + Negative Border" now sets a negative border, as its
+label says; before, it set a positive one.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

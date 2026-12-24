@@ -92,7 +92,7 @@ void drawGrid(orc::Renderer& renderer)
 	renderer.drawLine(orc::Vector2f(0.0f, 450.0f), orc::Vector2f(800.0f, 450.0f), orc::Color(255));
 }
 
-orc::Text createShowcaseLabel(const orc::Ref<orc::Font>& font, std::string_view label, const orc::Vector2f& position)
+orc::Text createGridLabel(const orc::Ref<orc::Font>& font, std::string_view label, const orc::Vector2f& position)
 {
 	orc::Text text(font, label);
 	text.setScale(0.25f, 0.25f);

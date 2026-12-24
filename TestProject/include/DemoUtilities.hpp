@@ -22,7 +22,7 @@ void renderNavigationMenu(orc::GameLayerManager& gameLayerManager);
 
 void drawGrid(orc::Renderer& renderer);
 
-orc::Text createShowcaseLabel(const orc::Ref<orc::Font>& font, std::string_view label, const orc::Vector2f& position);
+orc::Text createGridLabel(const orc::Ref<orc::Font>& font, std::string_view label, const orc::Vector2f& position);
 
 void handleLayerNavigation(orc::LayerContext& layerContext, std::string_view prevLayer, std::string_view nextLayer);
 

@@ -1,7 +1,6 @@
 #pragma once
 
-#include <vector>
-
+#include "LabeledGrid.hpp"
 #include "TestLayer.hpp"
 
 class SpritesTest : public TestLayer
@@ -13,12 +12,5 @@ private:
 	void update(float deltaTime) override;
 	void draw() override;
 
-	struct GridItem
-	{
-		orc::Sprite shape;
-		orc::Text label;
-	};
-
-	std::vector<GridItem> m_items;
-	orc::Sprite* m_sprite4 = nullptr;
+	demo::LabeledGrid<orc::Sprite> m_grid;
 };

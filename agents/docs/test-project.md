@@ -8,7 +8,7 @@ The demo and integration harness: a `Menu` Game Layer and one `*Test` layer per 
 
 - `Menu` (`TestProject/source/Menu.cpp`): constructs and registers every other layer.
 - `TestLayer` (`TestProject/include/TestLayer.hpp`): base of `Menu` and every `*Test` layer. Its hooks are `final` and do the log line, title, navigation, clear color and scene; a layer overrides only the steps it needs: `update`, `draw` (inside the open scene) and `renderGui` (before the navigation menu). `addTestLayer` registers a layer and gives it the same name.
-- `demo::` helpers (`TestProject/source/DemoUtilities.cpp`): `renderNavigationMenu` (ImGui buttons) and `handleLayerNavigation` (Left/Right), both called by `TestLayer`, not by each layer; `getLayerNeighbours` (previous and next name in `LAYER_NAMES`), `drawGrid` (fixed 800x600), `createShowcaseLabel` (quarter-scale, top-centred).
+- `demo::` helpers (`TestProject/source/DemoUtilities.cpp`): `renderNavigationMenu` (ImGui buttons) and `handleLayerNavigation` (Left/Right), both called by `TestLayer`, not by each layer; `getLayerNeighbours` (previous and next name in `LAYER_NAMES`), `drawGrid` (fixed 800x600) and `createGridLabel` (quarter-scale, top-centred), both called only by `LabeledGrid` (`TestProject/include/LabeledGrid.hpp`): the labelled cells of `CirclesTest`, `RectanglesTest` and `SpritesTest`. Its `add` centres the origin and places the label: scale a drawable before `add` and rotate it after, or its origin is wrong.
 - `ScriptTestScript` (`TestProject/TestProject.Scripts/`): attached to `ScriptTest`.
 - `SmokeTestScript` and `LayerSwitchCheck` run only in the Smoke Test: see [smoke-test](smoke-test.md).
 
