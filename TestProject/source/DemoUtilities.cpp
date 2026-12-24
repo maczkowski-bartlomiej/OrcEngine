@@ -47,21 +47,37 @@ void advanceSmokeTest(orc::LayerContext& layerContext)
 
 bool isVariableSet(const char* name)
 {
+	// std::getenv is standard C++ and safe here: the demo only reads the variable and never changes it.
+#ifdef _MSC_VER
+#pragma warning(push)
+#pragma warning(disable : 4996)
+#endif
 	return std::getenv(name) != nullptr;
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
 }
 
 }
 
 bool isSmokeTest()
 {
-	// std::getenv is standard C++ and safe here: the demo only reads the variable and never changes it.
+	return isVariableSet("ORC_SMOKE_TEST");
+}
+
+bool isHiddenRun()
+{
+	return isVariableSet("ORC_HIDDEN_RUN");
+}
+
+void disableCrashDialogs()
+{
 #ifdef _MSC_VER
-#pragma warning(push)
-#pragma warning(disable : 4996)
-#endif
-	return std::getenv("ORC_SMOKE_TEST") != nullptr;
-#ifdef _MSC_VER
-#pragma warning(pop)
+	_set_abort_behavior(0, _WRITE_ABORT_MSG);
+	_CrtSetReportMode(_CRT_ERROR, _CRTDBG_MODE_FILE);
+	_CrtSetReportFile(_CRT_ERROR, _CRTDBG_FILE_STDERR);
+	_CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
+	_CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
 #endif
 }
 
