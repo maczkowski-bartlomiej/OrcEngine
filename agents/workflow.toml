@@ -1,0 +1,90 @@
+[models]            # after a change: uv run --no-project scripts/ai/ai.py sync
+engineer            = { claude = "session, high",  antigravity = "session" }
+scout               = { claude = "sonnet, low",    antigravity = "flash" }
+planner             = { claude = "opus, high",     antigravity = "inherit" }
+plan-checker        = { claude = "sonnet, medium", antigravity = "flash" }
+orchestrator        = { claude = "sonnet, low",    antigravity = "session" }
+implementer-low     = { claude = "opus, low",      antigravity = "flash" }
+implementer-medium  = { claude = "opus, medium",   antigravity = "inherit" }
+implementer-high    = { claude = "opus, high",     antigravity = "pro" }
+reviewer-standards  = { claude = "sonnet, session", antigravity = "flash" }
+reviewer-spec       = { claude = "session, session", antigravity = "pro" }
+
+[workflow]
+tools = ["claude", "antigravity"]     # which tools sync generates for
+default_base = "scripting"               # used when decisions.md has no Base: line
+
+[product]
+folders = ["OrcEngine", "OrcEngine.Scripting", "TestProject", "cmake", "CMakeLists.txt", "CMakePresets.json", "vcpkg.json", "scripts"]  # a change here needs `verify`
+generated = []                        # review-diff shows these only in the stat
+
+[docs]
+max_bytes = 4096                      # the largest size of a module card
+roots = [""]                          # folders a path in a card may be relative to
+
+[ui-checker]
+enabled = false
+claude = "sonnet, low"
+servers = []                          # names in .claude/launch.json
+screen = "1920x1080"
+
+# The project's own commands. They do not go through a shell: pipes, &&, redirects and $VARIABLES do not
+# work. Put such a command in a script and run the script. Write the paths in `run` with /, also on Windows:
+# a single \ is removed.
+#
+# [[install]] runs before the steps when `missing` does not exist. Its keys:
+#   run       the command
+#   in        the folder it runs in; without it the root of the project
+#   missing   a path from the root of the project
+#
+# [[install]]
+# run = "npm ci"
+# in = "frontend"
+# missing = "frontend/node_modules"
+#
+# [[check]], [[build]], [[test]] and [[smoke]] are the steps of the command with that name. Their keys:
+#   name      the step's name; each name once per kind
+#   run       the command
+#   in        the folder it runs in; without it the root of the project
+#   filter    optional; appended to run when a filter is given; must contain {filter}, which is its value
+#   errors    optional regex; the matching lines are printed on failure
+#   no_tests  regex that matches the output when no test ran; required in a [[test]] step that has filter.
+#             One match fails the step, so give each test project its own step when the runner reports
+#             "no match" per project
+#
+# [[check]]                           # fast checks, run after each batch of edits
+# name = "lint"
+# run = "npm run lint"
+# in = "frontend"
+#
+# [[build]]
+# name = "backend"
+# run = "dotnet build"
+# errors = "error "
+#
+# [[test]]
+# name = "backend"
+# run = "dotnet test"
+# in = "."
+# filter = "--filter {filter}"
+# errors = "error |Failed "
+# no_tests = "No test matches"
+#
+# [[smoke]]                           # slow end-to-end checks, run once by finish
+# name = "e2e"
+# run = "npm run e2e"
+# in = "frontend"
+
+[[check]]
+name = "lint"
+run = "uv run --no-project scripts/lint.py"
+
+[[build]]                             # needs FMOD_ROOT; the first run also builds the vcpkg packages
+name = "engine"
+run = "uv run --no-project scripts/build.py"
+errors = '\berror\b|CMake Error|Could NOT find|^FAILED:'
+
+[[test]]                              # opens the demo's window for 3 seconds; it is the only automated test
+name = "demo"
+run = "uv run --no-project scripts/smoke.py"
+errors = '^error: |\[(ERROR|FATAL)\]'

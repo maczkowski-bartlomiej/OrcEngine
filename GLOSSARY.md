@@ -65,7 +65,7 @@ The ambient execution context exposed to a managed `Script` via `Context`, bundl
 _Avoid_: ScriptEnvironment, NativeBridge, HostContext
 
 **Native Wrapper**:
-The lightweight C# managed class encapsulating an unmanaged native engine pointer or handle, registered in `ScriptRuntime` for leak tracking and lifecycle management.
+The lightweight C# managed class encapsulating an unmanaged native engine pointer or handle. The wrappers that own their native object (`Sprite`, `Rectangle`, `Circle`, `Text`, `Bus`) must be disposed and are registered in `ScriptRuntime` for leak tracking; the others are not.
 _Avoid_: InteropHandle, NativeProxy, CppBridge
 
 **Bus**:
@@ -76,3 +76,82 @@ _Avoid_: ChannelGroup, SoundBus, AudioTrack
 A non-owning, stable pointer reference (`const Ref<T>*`) pointing directly into persistent engine resource storage (`Resources<T>`), allowing safe zero-copy property queries and texture binding from managed scripts without heap allocation.
 _Avoid_: ResourcePointer, AssetRef, ResourceId
 
+**Game Layer**:
+A named, app-defined screen or mode with its own camera and scripts. At most one is active at a time.
+_Avoid_: Screen, GameState
+
+**Drawable**:
+An object with a position, rotation and scale that `Renderer` can draw: a Sprite, Rectangle, Circle or Text.
+_Avoid_: Shape, Renderable
+
+**Camera**:
+The 2D view of a Game Layer: position, rotation, zoom and view size.
+_Avoid_: View, Viewport
+
+**Resources**:
+The named store of one kind of loaded asset, such as fonts or textures.
+_Avoid_: ResourceHolder, AssetManager
+
+**Manifest**:
+The XML file that lists the assets one Resources store loads.
+_Avoid_: XML file, resource file
+
+**Animation**:
+A named list of Texture Rects with one total duration, played on a Sprite by its Animator.
+_Avoid_: Clip, sprite sheet
+
+**Texture Rect**:
+The part of a texture that a Texturable shows, in image pixels from the top left.
+_Avoid_: Frame (outside Animation), sub-rect
+
+**Glyph Atlas**:
+The single texture that holds all characters of a Font at one size.
+_Avoid_: Bitmap, font texture
+
+**Shape Type**:
+The value on each vertex that tells the shader to draw a sprite, rectangle, circle or glyph.
+_Avoid_: Primitive type
+
+**Texture Slot**:
+One of the 32 texture positions a batch can use. The value 32 means no texture.
+_Avoid_: Texture index, sampler
+
+**Native API Table**:
+The table of C++ function pointers the engine gives to C# at startup. Each entry is one binding.
+_Avoid_: Glue table
+
+**Lifecycle Table**:
+The table of C# entry points returned to the engine at startup.
+_Avoid_: Callback table
+
+**Audio Event**:
+A sound authored in FMOD Studio and started by its path, such as "event:/SFX/sfx1".
+_Avoid_: Event (means a window event), sound
+
+**Bank**:
+An FMOD file, loaded at startup, that holds Audio Events and Buses.
+_Avoid_: Sound pack, audio file
+
+**Window Size**:
+The window's size in screen coordinates, used for the mouse position and the Camera's view size.
+_Avoid_: Resolution, DisplaySize
+
+**Modifiers**:
+The state of Alt, Shift, Control, System, Caps Lock and Num Lock.
+_Avoid_: SpecialKeys
+
+**Just Pressed / Just Released**:
+A key or button whose state changed in the latest input poll.
+_Avoid_: Key transition
+
+**Origin**:
+The point of a Drawable that sits on its position and that it rotates around, in scaled pixels.
+_Avoid_: Pivot, anchor
+
+**Test Layer**:
+A Game Layer in `TestProject` for trying one engine feature by hand.
+_Avoid_: Demo, showcase
+
+**Smoke Test**:
+A short run of `TestProject` that closes itself and passes if it exits cleanly with the expected log lines.
+_Avoid_: Lifecycle check

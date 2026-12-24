@@ -1,0 +1,4 @@
+#!/bin/sh
+# Refuses a push to a branch whose latest PR is merged or closed.
+command -v uv >/dev/null 2>&1 || exit 0
+exec uv run --no-project scripts/ai/ai.py pre-push

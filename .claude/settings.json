@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(/agents/archive/**)",
+      "Read(/.claude/worktrees/*/agents/archive/**)"
+    ]
+  }
+}

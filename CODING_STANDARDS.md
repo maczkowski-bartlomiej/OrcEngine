@@ -1,6 +1,37 @@
 # Coding Standards
 
-Authoritative C++20 and C# coding conventions for `OrcEngine`, `TestProject`, `OrcEngine.Scripting`, and `TestProject.Scripts`. All C++ code must compile with **zero warnings** (`MSVC /W4 /wd4100 /Zc:preprocessor`, `GCC/Clang -Wall -Wextra -Wno-unused-parameter`) and pass `scripts/lint-conventions`. All C# code must compile with **zero warnings** and pass build-time code style enforcement.
+Authoritative C++20 and C# coding conventions for `OrcEngine`, `TestProject`, `OrcEngine.Scripting`, and `TestProject.Scripts`. All C++ code must compile with **zero warnings** (`MSVC /W4 /wd4100 /Zc:preprocessor`, `GCC/Clang -Wall -Wextra -Wno-unused-parameter`) and pass `scripts/lint.py`. All C# code must compile with **zero warnings** and pass build-time code style enforcement.
+
+Reviews check a change against these rules. A deliberate exception found in a review is written here with its reason, under the section it belongs to, so that the next review does not report it again.
+
+---
+
+# Boundaries
+
+- **`Core` is the lowest layer:** `Events`, `Input`, `Graphics`, `Audio` and `Script` headers include `Core`, never `Engine`. Only `Engine` knows all subsystems. The one exception is `Scripting.cpp`, which needs `LayerContext` and `ResourceHolder` to fill the script context.
+- **No singletons:** a layer gets the subsystems through the `LayerContext&` in its constructor.
+- **C# reaches the engine only through the function tables** in `ScriptInterop.hpp`. A change there is made on both sides in the same commit, with the size checks updated.
+- **Small duplication over abstraction:** two short copies that agree are fine. Share the code when the copies must change together and forgetting one would be a bug.
+
+# Tests
+
+- The project has no unit tests. A change is checked by the demo run (`scripts/smoke.py`), which drives `SmokeTestScript` and requires a clean shutdown.
+- A new script binding is called in `SmokeTestScript`. A new engine feature gets a use in a `TestProject` layer.
+
+# Language
+
+- Names in the code use the terms of [`GLOSSARY.md`](./GLOSSARY.md), never a term listed there under `_Avoid_`.
+- Texts a user sees are in the UI language named in [`agents/project.md`](./agents/project.md).
+
+# Agent docs
+
+`ai.py docs` checks `AGENTS.md` and every `agents/docs/*.md` file:
+
+- **Size:** a file is at most 4096 bytes (`max_bytes` in `agents/workflow.toml`). `ai.py check` leaves the size out, so a card may grow during a session; `ai.py finish` checks it.
+- **Links:** the target of a relative link exists, seen from the folder of the file.
+- **Paths:** a path in backticks with a `/` exists, seen from the root of the project or a folder in `roots` in `agents/workflow.toml`. A file name without a `/` is the name of some file in the project. A file that Git ignores does not count, but every path under `agents/scratch/` does.
+- **Not checked:** fenced code blocks, web addresses, and text in backticks that starts with `/` or contains a space, `*`, `{` or `<`.
+- **Exceptions:** `<!-- docs-allow: <reason> -->` at the end of the line, or on its own line above it. A comment without a reason, or one that excuses nothing, is a finding. The size has no exception.
 
 ---
 
@@ -83,7 +114,7 @@ Use domain terms strictly as defined in [`GLOSSARY.md`](GLOSSARY.md) and avoid l
 
 ## 6. Formatting & File Layout
 
-- **Indentation**: Tabs (enforced by `scripts/lint-conventions`).
+- **Indentation**: Tabs (enforced by `scripts/lint.py`).
 - **Line Wrapping**: Keep statements, function calls, casts, and logging/fatal-check macro invocations (`ORC_LOG_*`, `ORC_FATAL`, `ORC_FATAL_CHECK`) on a single line (`ColumnLimit: 0` in `.clang-format`). Do not artificially wrap arguments across multiple lines. For SDK call wrappers (`ORC_FMOD_CALL`, `ORC_FT_CALL`), wrap arguments across two lines: the first line for the SDK call and the second line for the error message (including any variadic format arguments):
   ```cpp
   ORC_FMOD_CALL(

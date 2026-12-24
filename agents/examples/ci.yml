@@ -1,0 +1,64 @@
+# An example: copy it to .github/workflows/ci.yml and adapt it. It runs the same commands as the agents.
+name: CI
+
+on:
+  pull_request:
+  # A safety net for direct pushes and merges, which no PR run covers. Name your base branches here.
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest # or windows-latest, when the project's commands need Windows
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      # This action has no moving major tag, so the version is written in full.
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: false # the workflow's scripts need no packages; turn it on when the project itself uses uv
+
+      # >>> The project's toolchain goes here: the languages with their versions, and the packages that no
+      # [[install]] step in agents/workflow.toml installs. For example:
+      #
+      # - uses: actions/setup-node@v7
+      #   with:
+      #     node-version: '26'
+      # - uses: actions/setup-dotnet@v6
+      #   with:
+      #     dotnet-version: '10.0.x'
+      # <<<
+
+      - name: Check
+        run: uv run --no-project scripts/ai/ai.py check
+
+      - name: Size of AGENTS.md and the module cards
+        run: uv run --no-project scripts/ai/ai.py docs --size-only
+
+      - name: Build
+        run: uv run --no-project scripts/ai/ai.py build
+
+      - name: Test
+        run: uv run --no-project scripts/ai/ai.py test
+
+      - name: Smoke
+        run: uv run --no-project scripts/ai/ai.py smoke
+
+      - name: Generated files are committed
+        run: git diff --exit-code
+
+      - name: Upload the full logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ai-logs
+          path: agents/scratch/logs
+          if-no-files-found: ignore
