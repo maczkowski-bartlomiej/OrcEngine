@@ -1,7 +1,5 @@
 #include "Menu.hpp"
 
-#include <cstdlib>
-
 #include "DemoUtilities.hpp"
 
 #include "AnimationTest.hpp"
@@ -16,20 +14,7 @@
 Menu::Menu(orc::LayerContext& layerContext)
 	: orc::GameLayer(layerContext)
 {
-	const char* smokeTestEnv = std::getenv("ORC_SMOKE_TEST_SECONDS");
-	if (smokeTestEnv)
-	{
-		try
-		{
-			m_smokeTestSeconds = std::stof(smokeTestEnv);
-		}
-		catch (...)
-		{
-			m_smokeTestSeconds = -1.0f;
-		}
-	}
-
-	if (m_smokeTestSeconds > 0.0f)
+	if (demo::isSmokeTest())
 	{
 		addScript("TestProject.Scripts.SmokeTestScript");
 	}
@@ -60,16 +45,6 @@ void Menu::onDetach()
 
 void Menu::onUpdate(float deltaTime)
 {
-	if (m_smokeTestSeconds > 0.0f)
-	{
-		m_elapsedSeconds += deltaTime;
-		if (m_elapsedSeconds >= m_smokeTestSeconds)
-		{
-			m_layerContext.window.close();
-			return;
-		}
-	}
-
 	demo::handleLayerNavigation(m_layerContext, "InputTest", "RectanglesTest");
 }
 

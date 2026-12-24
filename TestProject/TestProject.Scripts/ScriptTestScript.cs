@@ -8,14 +8,15 @@ public class ScriptTestScript : Orc.Script
 	private const float CAMERA_ROTATION_SPEED = MathF.PI / 4f; // radians per second; drawables use degrees
 	private const float MIN_CAMERA_ZOOM = 0.1f;
 
-	private Rectangle? m_rectangle;
-	private Circle? m_circle;
-	private Sprite? m_sprite;
-	private Text? m_text;
-	private Bus? m_sfxBus;
+	private readonly Rectangle m_rectangle;
+	private readonly Circle m_circle;
+	private readonly Sprite m_sprite;
+	private readonly Text m_text;
+	private readonly Bus m_sfxBus;
 	private float m_rotation;
 
-	public override void OnAttach()
+	// Created once here and disposed in OnDestroy: OnAttach runs again on every visit to the layer.
+	public ScriptTestScript()
 	{
 		// Everything is placed to the right of the navigation menu.
 		// BorderThickness and InnerRadius are fractions of the shape, not pixels.
@@ -92,86 +93,50 @@ public class ScriptTestScript : Orc.Script
 		}
 
 		// Bus controls on key press
-		if (m_sfxBus != null)
+		if (Context.Input.WasKeyJustPressed(Key.P))
 		{
-			if (Context.Input.WasKeyJustPressed(Key.P))
+			if (m_sfxBus.IsPaused)
 			{
-				if (m_sfxBus.IsPaused)
-				{
-					m_sfxBus.Resume();
-				}
-				else
-				{
-					m_sfxBus.Pause();
-				}
+				m_sfxBus.Resume();
 			}
-
-			if (Context.Input.IsKeyPressed(Key.Equal) || Context.Input.IsKeyPressed(Key.NumpadAdd))
+			else
 			{
-				m_sfxBus.Volume = Math.Clamp(m_sfxBus.Volume + 0.5f * deltaTime, 0f, 1f);
+				m_sfxBus.Pause();
 			}
-			if (Context.Input.IsKeyPressed(Key.Minus) || Context.Input.IsKeyPressed(Key.NumpadMinus))
-			{
-				m_sfxBus.Volume = Math.Clamp(m_sfxBus.Volume - 0.5f * deltaTime, 0f, 1f);
-			}
+		}
+		if (Context.Input.IsKeyPressed(Key.Equal) || Context.Input.IsKeyPressed(Key.NumpadAdd))
+		{
+			m_sfxBus.Volume = Math.Clamp(m_sfxBus.Volume + 0.5f * deltaTime, 0f, 1f);
+		}
+		if (Context.Input.IsKeyPressed(Key.Minus) || Context.Input.IsKeyPressed(Key.NumpadMinus))
+		{
+			m_sfxBus.Volume = Math.Clamp(m_sfxBus.Volume - 0.5f * deltaTime, 0f, 1f);
 		}
 
 		// Animate shapes
 		m_rotation += 45f * deltaTime;
-		if (m_rectangle != null)
-		{
-			m_rectangle.Rotation = m_rotation;
-		}
-		if (m_circle != null)
-		{
-			m_circle.Rotation = -m_rotation;
-		}
-		if (m_sprite != null)
-		{
-			m_sprite.Rotation = m_rotation * 0.5f;
-		}
+		m_rectangle.Rotation = m_rotation;
+		m_circle.Rotation = -m_rotation;
+		m_sprite.Rotation = m_rotation * 0.5f;
 
-		if (m_text != null)
-		{
-			float vol = m_sfxBus?.Volume ?? 0f;
-			bool paused = m_sfxBus?.IsPaused ?? false;
-			m_text.TextString = $"WASD/Arrows: Move | Q/E: Rotate | Scroll/RMB: Zoom/Pan\nSpace: Play SFX | P: Pause/Resume SFX | +/-: Vol ({vol:0.00})\nPaused: {paused}";
-		}
+		m_text.TextString = $"WASD/Arrows: Move | Q/E: Rotate | Scroll/RMB: Zoom/Pan\nSpace: Play SFX | P: Pause/Resume SFX | +/-: Vol ({m_sfxBus.Volume:0.00})\nPaused: {m_sfxBus.IsPaused}";
 	}
 
 	public override void OnRender()
 	{
-		if (m_rectangle != null)
-		{
-			Context.Renderer.Draw(m_rectangle);
-		}
-		if (m_circle != null)
-		{
-			Context.Renderer.Draw(m_circle);
-		}
-		if (m_sprite != null)
-		{
-			Context.Renderer.Draw(m_sprite);
-		}
-		if (m_text != null)
-		{
-			Context.Renderer.Draw(m_text);
-		}
-
+		Context.Renderer.Draw(m_rectangle);
+		Context.Renderer.Draw(m_circle);
+		Context.Renderer.Draw(m_sprite);
+		Context.Renderer.Draw(m_text);
 		Context.Renderer.DrawLine(new Vector2f(300f, 400f), new Vector2f(760f, 540f), Color.Cyan, 3f);
 	}
 
 	public override void OnDestroy()
 	{
-		m_sfxBus?.Dispose();
-		m_sfxBus = null;
-		m_rectangle?.Dispose();
-		m_rectangle = null;
-		m_circle?.Dispose();
-		m_circle = null;
-		m_sprite?.Dispose();
-		m_sprite = null;
-		m_text?.Dispose();
-		m_text = null;
+		m_sfxBus.Dispose();
+		m_rectangle.Dispose();
+		m_circle.Dispose();
+		m_sprite.Dispose();
+		m_text.Dispose();
 	}
 }

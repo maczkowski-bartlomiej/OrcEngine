@@ -6,6 +6,9 @@
 
 namespace demo {
 
+// True when scripts/smoke.py started the demo.
+bool isSmokeTest();
+
 void renderNavigationMenu(orc::GameLayerManager& gameLayerManager);
 
 void drawGrid(orc::Renderer& renderer);

@@ -1,48 +1,57 @@
 #include "DemoUtilities.hpp"
 
+#include <array>
+#include <cstdlib>
+
 #include <imgui.h>
 
 namespace demo {
+
+namespace {
+
+constexpr std::array<const char*, 9> LAYER_NAMES = {"AnimationTest", "AudioTest", "CameraTest", "CirclesTest", "Menu", "InputTest", "RectanglesTest", "SpritesTest", "ScriptTest"};
+
+// Opens every layer in turn, twice, and then closes the window. Leaks often show only on the second visit.
+void advanceSmokeTest(orc::LayerContext& layerContext)
+{
+	constexpr size_t FRAMES_PER_LAYER = 5;
+	constexpr size_t ROUNDS = 2;
+
+	static size_t frame = 0;
+	if (++frame % FRAMES_PER_LAYER != 0)
+	{
+		return;
+	}
+
+	const size_t visit = frame / FRAMES_PER_LAYER - 1;
+	if (visit < ROUNDS * LAYER_NAMES.size())
+	{
+		layerContext.gameLayerManager.setActiveLayer(LAYER_NAMES[visit % LAYER_NAMES.size()]);
+	}
+	else
+	{
+		ORC_LOG_INFO("Smoke test: every layer opened {} times", ROUNDS);
+		layerContext.window.close();
+	}
+}
+
+}
+
+bool isSmokeTest()
+{
+	return std::getenv("ORC_SMOKE_TEST") != nullptr;
+}
 
 void renderNavigationMenu(orc::GameLayerManager& gameLayerManager)
 {
 	ImGui::Begin("Navigation Menu");
 	{
-		if (ImGui::Button("AnimationTest", {200, 50}))
+		for (const char* name : LAYER_NAMES)
 		{
-			gameLayerManager.setActiveLayer("AnimationTest");
-		}
-		if (ImGui::Button("AudioTest", {200, 50}))
-		{
-			gameLayerManager.setActiveLayer("AudioTest");
-		}
-		if (ImGui::Button("CameraTest", {200, 50}))
-		{
-			gameLayerManager.setActiveLayer("CameraTest");
-		}
-		if (ImGui::Button("CirclesTest", {200, 50}))
-		{
-			gameLayerManager.setActiveLayer("CirclesTest");
-		}
-		if (ImGui::Button("Menu", {200, 50}))
-		{
-			gameLayerManager.setActiveLayer("Menu");
-		}
-		if (ImGui::Button("InputTest", {200, 50}))
-		{
-			gameLayerManager.setActiveLayer("InputTest");
-		}
-		if (ImGui::Button("RectanglesTest", {200, 50}))
-		{
-			gameLayerManager.setActiveLayer("RectanglesTest");
-		}
-		if (ImGui::Button("SpritesTest", {200, 50}))
-		{
-			gameLayerManager.setActiveLayer("SpritesTest");
-		}
-		if (ImGui::Button("ScriptTest", {200, 50}))
-		{
-			gameLayerManager.setActiveLayer("ScriptTest");
+			if (ImGui::Button(name, {200, 50}))
+			{
+				gameLayerManager.setActiveLayer(name);
+			}
 		}
 	}
 	ImGui::End();
@@ -70,7 +79,11 @@ orc::Text createShowcaseLabel(const orc::Ref<orc::Font>& font, std::string_view 
 
 void handleLayerNavigation(orc::LayerContext& layerContext, std::string_view prevLayer, std::string_view nextLayer)
 {
-	if (layerContext.input.wasKeyJustPressed(orc::Keyboard::Key::Left))
+	if (isSmokeTest())
+	{
+		advanceSmokeTest(layerContext);
+	}
+	else if (layerContext.input.wasKeyJustPressed(orc::Keyboard::Key::Left))
 	{
 		layerContext.gameLayerManager.setActiveLayer(prevLayer);
 	}

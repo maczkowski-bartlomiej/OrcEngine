@@ -1,6 +1,7 @@
-"""Runs the TestProject demo for a few seconds and checks its log: uv run --no-project scripts/smoke.py [preset]
+"""Runs the TestProject demo through all its layers and checks its log: uv run --no-project scripts/smoke.py [preset]
 
-The demo closes itself after ORC_SMOKE_TEST_SECONDS. It opens a window, so it needs a desktop session.
+With ORC_SMOKE_TEST set, the demo opens every layer twice and closes itself. It opens a window, so it needs a
+desktop session.
 """
 
 import os
@@ -10,11 +11,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WINDOWS = sys.platform == "win32"
-RUN_SECONDS = 3
 TIMEOUT_SECONDS = 30  # a debug build can stop in an abort dialog, which would wait forever
 EXPECTED = (
     "Scripting: managed runtime initialized",
     "SmokeTestScript: lifecycle OK",
+    "Smoke test: every layer opened 2 times",
     "Scripting: shutdown verified",
 )
 
@@ -31,7 +32,7 @@ def main() -> int:
     log.unlink(missing_ok=True)
     problems = []
     try:
-        env = os.environ | {"ORC_SMOKE_TEST_SECONDS": str(RUN_SECONDS)}
+        env = os.environ | {"ORC_SMOKE_TEST": "1"}
         # The demo loads its assets and shaders relative to its own folder.
         done = subprocess.run([program], cwd=folder, env=env, timeout=TIMEOUT_SECONDS, stdout=subprocess.DEVNULL)
         if done.returncode:

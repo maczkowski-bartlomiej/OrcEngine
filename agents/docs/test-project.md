@@ -6,7 +6,7 @@ The demo and integration harness: a `Menu` Game Layer and one `*Test` layer per 
 
 ## Key types
 
-- `Menu` (`TestProject/source/Menu.cpp`): constructs and registers every other layer; hosts the smoke test.
+- `Menu` (`TestProject/source/Menu.cpp`): constructs and registers every other layer.
 - `demo::` helpers (`TestProject/source/DemoUtilities.cpp`): `renderNavigationMenu` (ImGui buttons, every layer calls it in `onGuiRender`), `handleLayerNavigation` (Left/Right, in `onUpdate`), `drawGrid` (fixed 800x600), `createShowcaseLabel` (quarter-scale, top-centred).
 - `SmokeTestScript`, `ScriptTestScript` (`TestProject/TestProject.Scripts/`): attached to `Menu` and `ScriptTest`.
 
@@ -20,7 +20,7 @@ The demo and integration harness: a `Menu` Game Layer and one `*Test` layer per 
 
 Adding a layer:
 - Header in `TestProject/include/`, source in `TestProject/source/` (globbed by `CMakeLists.txt`).
-- Include and `addLayer` in `TestProject/source/Menu.cpp`; button in `TestProject/source/DemoUtilities.cpp`.
+- Include and `addLayer` in `TestProject/source/Menu.cpp`; name in `LAYER_NAMES` in `TestProject/source/DemoUtilities.cpp`, which drives the menu buttons and the smoke test.
 - Splice the Left/Right ring by editing both neighbours' `handleLayerNavigation` arguments (`TestProject/source/`). `ScriptTest` is outside the ring.
 
 Names, all fatal if wrong:
@@ -36,9 +36,6 @@ Running:
 
 Smoke test:
 - `Menu` attaches `SmokeTestScript` only in a smoke run; every frame it calls input, bus, camera and drawing bindings and asserts no values.
-- `ORC_SMOKE_TEST_SECONDS` > 0 makes `Menu` close the window after that time on `Menu` (`TestProject/source/Menu.cpp`).
-- Pass: exit code 0, no ERROR or FATAL line, and the log has `Scripting: managed runtime initialized`, `SmokeTestScript: lifecycle OK`, `Scripting: shutdown verified` (`OrcEngine.Scripting/Internal/ScriptRuntime.cs`, `TestProject/TestProject.Scripts/SmokeTestScript.cs`).
+- With `ORC_SMOKE_TEST` set, `handleLayerNavigation` opens every layer twice for a few frames each, ignores Left/Right and then closes the window. So every layer must call it in `onUpdate`, or the tour stops there (`TestProject/source/DemoUtilities.cpp`).
+- Pass: exit code 0, no ERROR or FATAL line, and the log has the lines in `EXPECTED` (`scripts/smoke.py`). What a layer draws is not checked.
 - `scripts/smoke.py` runs it and checks this. It is the `[[test]]` step in `agents/workflow.toml`, so `ai.py verify` includes it.
-
-Traps:
-- `ScriptTestScript` creates wrappers in `OnAttach` but disposes only in `OnDestroy`: entering `ScriptTest` twice fails the leak check at shutdown (`TestProject/TestProject.Scripts/ScriptTestScript.cs`).
