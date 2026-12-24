@@ -60,10 +60,12 @@ def _refusal(root: Path, branch: str) -> list[str]:
 
 
 def _list_prs(root: Path, branch: str) -> list[dict]:
-    query = ["--head", branch, "--state", "all", "--json", "number,state,createdAt,baseRefName", "--limit", "30"]
+    fields = "number,state,createdAt,baseRefName,isCrossRepository"
+    query = ["--head", branch, "--state", "all", "--json", fields, "--limit", "30"]
     env = {"GH_PROMPT_DISABLED": "1", "GH_NO_UPDATE_NOTIFIER": "1"}
     timeout = float(os.environ.get("AI_PRE_PUSH_TIMEOUT", GH_TIMEOUT))
     done = core.run(["gh", "pr", "list", *query], root, env=env, timeout=timeout, split_stderr=True)
     if done.code != 0:
         raise Fail(f"gh failed (exit {done.code})", done.lines)
-    return json.loads(done.text)
+    # --head matches the name only, so it also finds a fork's branch that is called the same.
+    return [pr for pr in json.loads(done.text) if not pr["isCrossRepository"]]
