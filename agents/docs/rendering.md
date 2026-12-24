@@ -16,6 +16,7 @@
 - `OrcEngine/source/Orc/Engine/Engine.cpp` owns the renderer: `clear()` each frame, `setViewport` (framebuffer size) at start and on resize, destroyed before the window.
 - Game Layers open their own scene in `onRender` (in the demo, `TestProject/source/TestLayer.cpp` does it) and set the clear color, which applies from the next `clear()`.
 - Scripts draw in a second scene, over the layer's (`OrcEngine/source/Orc/Engine/GameLayer.cpp`), through glue in `OrcEngine/source/Orc/Script/Scripting.cpp`.
+- `PictureCapture` redirects drawing to a `Framebuffer` for one frame; see [engine](engine.md).
 - `Camera` supplies view-projection, copied at `beginScene` (`OrcEngine/source/Orc/Graphics/Renderer.cpp`).
 
 ## Rules

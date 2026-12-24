@@ -15,6 +15,7 @@
 #include "Core/Logger.hpp"
 #include "Engine/ResourceHolder.hpp"
 #include "Events/Event.hpp"
+#include "Graphics/PictureCapture.hpp"
 #include "Graphics/Renderer.hpp"
 #include "Graphics/Window.hpp"
 #include "Input/Input.hpp"
@@ -54,6 +55,8 @@ Engine::Engine(const Config& config)
 	m_renderer = createUniquePtr<Renderer>();
 	m_renderer->setViewport(m_window->getFramebufferWidth(), m_window->getFramebufferHeight());
 
+	m_pictureCapture = createUniquePtr<PictureCapture>();
+
 	m_gui = createUniquePtr<Gui>(*m_window);
 
 	m_audio = createUniquePtr<Audio>(config.audioSettings);
@@ -65,6 +68,7 @@ Engine::Engine(const Config& config)
 	m_layerContext = createUniquePtr<LayerContext>(LayerContext{
 		.window = *m_window,
 		.renderer = *m_renderer,
+		.pictureCapture = *m_pictureCapture,
 		.audio = *m_audio,
 		.gameLayerManager = *m_gameLayerManager,
 		.fontResources = m_fontResources,
@@ -90,6 +94,7 @@ Engine::~Engine()
 
 	m_audio.reset();
 	m_gui.reset();
+	m_pictureCapture.reset();
 	m_renderer.reset();
 	m_window.reset();
 	m_input.reset();
@@ -120,8 +125,10 @@ void Engine::run()
 			gameLayer->onUpdate(elapsed);
 			gameLayer->updateScripts(elapsed);
 
+			m_pictureCapture->begin(m_window->getFramebufferSize());
 			gameLayer->onRender();
 			gameLayer->renderScripts();
+			m_pictureCapture->end();
 
 			m_gui->begin();
 			gameLayer->onGuiRender();

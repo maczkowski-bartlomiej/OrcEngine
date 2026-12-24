@@ -9,6 +9,7 @@
 #include "Engine/ResourceHolder.hpp"
 #include "Events/Event.hpp"
 #include "Graphics/Gui.hpp"
+#include "Graphics/PictureCapture.hpp"
 #include "Graphics/Renderer.hpp"
 #include "Graphics/Window.hpp"
 #include "Input/Input.hpp"
@@ -43,6 +44,7 @@ private:
 	UniquePtr<Input> m_input;
 	UniquePtr<Window> m_window;
 	UniquePtr<Renderer> m_renderer;
+	UniquePtr<PictureCapture> m_pictureCapture;
 	UniquePtr<GameLayerManager> m_gameLayerManager;
 	UniquePtr<LayerContext> m_layerContext;
 	UniquePtr<Scripting> m_scripting;

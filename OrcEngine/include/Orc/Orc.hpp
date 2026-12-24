@@ -23,6 +23,8 @@
 #include "Graphics/Font.hpp"
 #include "Graphics/Gui.hpp"
 #include "Graphics/IndexBuffer.hpp"
+#include "Graphics/Picture.hpp"
+#include "Graphics/PictureCapture.hpp"
 #include "Core/Rect.hpp"
 #include "Graphics/Renderer.hpp"
 #include "Graphics/Shader.hpp"
