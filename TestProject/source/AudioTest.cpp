@@ -1,5 +1,51 @@
 #include "AudioTest.hpp"
 
+namespace {
+
+struct PlayButton
+{
+	const char* label;
+	const char* eventPath;
+};
+
+constexpr PlayButton PLAY_BUTTONS[] = {
+	{.label = "SFX 1", .eventPath = "event:/SFX/sfx1"},
+	{.label = "SFX 2", .eventPath = "event:/SFX/sfx2"},
+	{.label = "SFX 3", .eventPath = "event:/SFX/sfx3"},
+	{.label = "Music 1", .eventPath = "event:/Music/music1"},
+	{.label = "Music 2", .eventPath = "event:/Music/music2"},
+	{.label = "Music 3", .eventPath = "event:/Music/music3"},
+};
+
+void renderBusPanel(const char* title, orc::Bus& bus)
+{
+	ImGui::Begin(title);
+	{
+		if (ImGui::Button("Pause", {200, 50}))
+		{
+			bus.pause();
+		}
+		if (ImGui::Button("Resume", {200, 50}))
+		{
+			bus.resume();
+		}
+		if (ImGui::Button("Stop", {200, 50}))
+		{
+			bus.stop();
+		}
+		float volume = bus.getVolume();
+		if (ImGui::SliderFloat("Volume", &volume, 0.0f, 1.0f))
+		{
+			bus.setVolume(volume);
+		}
+		ImGui::Text("Volume = %f", bus.getVolume());
+		ImGui::Text("Is paused = %s", bus.isPaused() ? "True" : "False");
+	}
+	ImGui::End();
+}
+
+}
+
 AudioTest::AudioTest(orc::LayerContext& layerContext, std::string_view name)
 	: TestLayer(layerContext, name)
 {
@@ -12,30 +58,14 @@ void AudioTest::renderGui()
 {
 	ImGui::Begin("Audio testing");
 	{
-		if (ImGui::Button("SFX 1", {200, 50}))
+		for (const PlayButton& button : PLAY_BUTTONS)
 		{
-			m_layerContext.audio.play("event:/SFX/sfx1");
+			if (ImGui::Button(button.label, {200, 50}))
+			{
+				m_layerContext.audio.play(button.eventPath);
+			}
 		}
-		if (ImGui::Button("SFX 2", {200, 50}))
-		{
-			m_layerContext.audio.play("event:/SFX/sfx2");
-		}
-		if (ImGui::Button("SFX 3", {200, 50}))
-		{
-			m_layerContext.audio.play("event:/SFX/sfx3");
-		}
-		if (ImGui::Button("Music 1", {200, 50}))
-		{
-			m_layerContext.audio.play("event:/Music/music1");
-		}
-		if (ImGui::Button("Music 2", {200, 50}))
-		{
-			m_layerContext.audio.play("event:/Music/music2");
-		}
-		if (ImGui::Button("Music 3", {200, 50}))
-		{
-			m_layerContext.audio.play("event:/Music/music3");
-		}
+		// Not in the table: it aborts the app on purpose.
 		if (ImGui::Button("Play not existing event", {200, 50}))
 		{
 			m_layerContext.audio.play("bad_event");
@@ -43,77 +73,7 @@ void AudioTest::renderGui()
 	}
 	ImGui::End();
 
-	ImGui::Begin("SFX bus control");
-	{
-		if (ImGui::Button("Pause", {200, 50}))
-		{
-			m_buses[Buses::Sfx]->pause();
-		}
-		if (ImGui::Button("Resume", {200, 50}))
-		{
-			m_buses[Buses::Sfx]->resume();
-		}
-		if (ImGui::Button("Stop", {200, 50}))
-		{
-			m_buses[Buses::Sfx]->stop();
-		}
-		float volume = m_buses[Buses::Sfx]->getVolume();
-		if (ImGui::SliderFloat("Volume", &volume, 0.0f, 1.0f))
-		{
-			m_buses[Buses::Sfx]->setVolume(volume);
-		}
-		ImGui::Text("Volume = %f", m_buses[Buses::Sfx]->getVolume());
-		ImGui::Text("Is paused = %s", m_buses[Buses::Sfx]->isPaused() ? "True" : "False");
-	}
-	ImGui::End();
-
-	ImGui::Begin("Music bus control");
-	{
-		if (ImGui::Button("Pause", {200, 50}))
-		{
-			m_buses[Buses::Music]->pause();
-		}
-		if (ImGui::Button("Resume", {200, 50}))
-		{
-			m_buses[Buses::Music]->resume();
-		}
-		if (ImGui::Button("Stop", {200, 50}))
-		{
-			m_buses[Buses::Music]->stop();
-		}
-		float volume = m_buses[Buses::Music]->getVolume();
-		if (ImGui::SliderFloat("Volume", &volume, 0.0f, 1.0f))
-		{
-			m_buses[Buses::Music]->setVolume(volume);
-		}
-
-		ImGui::Text("Volume = %f", m_buses[Buses::Music]->getVolume());
-		ImGui::Text("Is paused = %s", m_buses[Buses::Music]->isPaused() ? "True" : "False");
-	}
-	ImGui::End();
-
-	ImGui::Begin("Master bus control");
-	{
-		if (ImGui::Button("Pause", {200, 50}))
-		{
-			m_buses[Buses::Master]->pause();
-		}
-		if (ImGui::Button("Resume", {200, 50}))
-		{
-			m_buses[Buses::Master]->resume();
-		}
-		if (ImGui::Button("Stop", {200, 50}))
-		{
-			m_buses[Buses::Master]->stop();
-		}
-		float volume = m_buses[Buses::Master]->getVolume();
-		if (ImGui::SliderFloat("Volume", &volume, 0.0f, 1.0f))
-		{
-			m_buses[Buses::Master]->setVolume(volume);
-		}
-
-		ImGui::Text("Volume = %f", m_buses[Buses::Master]->getVolume());
-		ImGui::Text("Is paused = %s", m_buses[Buses::Master]->isPaused() ? "True" : "False");
-	}
-	ImGui::End();
+	renderBusPanel("SFX bus control", *m_buses[Buses::Sfx]);
+	renderBusPanel("Music bus control", *m_buses[Buses::Music]);
+	renderBusPanel("Master bus control", *m_buses[Buses::Master]);
 }
