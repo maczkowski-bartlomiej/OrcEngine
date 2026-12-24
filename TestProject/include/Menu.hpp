@@ -1,18 +1,9 @@
 #pragma once
 
-#include <Orc/Orc.hpp>
+#include "TestLayer.hpp"
 
-class Menu : public orc::GameLayer
+class Menu : public TestLayer
 {
 public:
-	explicit Menu(orc::LayerContext& layerContext);
-	~Menu() override;
-
-	void onAttach() override;
-	void onDetach() override;
-
-	void onUpdate(float deltaTime) override;
-
-	void onRender() override;
-	void onGuiRender() override;
+	Menu(orc::LayerContext& layerContext, std::string_view name);
 };

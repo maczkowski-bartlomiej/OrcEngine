@@ -12,7 +12,7 @@ reviewer-spec       = { claude = "session, session", antigravity = "pro" }
 
 [workflow]
 tools = ["claude", "antigravity"]     # which tools sync generates for
-default_base = "scripting"               # used when decisions.md has no Base: line
+default_base = "main"                 # used when decisions.md has no Base: line
 
 [product]
 folders = ["OrcEngine", "OrcEngine.Scripting", "TestProject", "cmake", "CMakeLists.txt", "CMakePresets.json", "vcpkg.json", "scripts"]  # a change here needs `verify`

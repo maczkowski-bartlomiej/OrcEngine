@@ -2,6 +2,7 @@
 
 #include "LayerSwitchCheck.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cstdlib>
 
@@ -15,7 +16,9 @@ namespace demo {
 
 namespace {
 
-constexpr std::array<const char*, 9> LAYER_NAMES = {"AnimationTest", "AudioTest", "CameraTest", "CirclesTest", "Menu", "InputTest", "RectanglesTest", "SpritesTest", "ScriptTest"};
+// The only order of the layers: navigation menu, Left/Right and the tour of the Smoke Test.
+// Menu must not be the first: the Smoke Test starts on Menu and first requests the first name. A request for the active layer does nothing, so that visit would be twice as long and SmokeTestScript would fail.
+constexpr std::array<const char*, 9> LAYER_NAMES = {"AnimationTest", "AudioTest", "CameraTest", "CirclesTest", "InputTest", "Menu", "RectanglesTest", "SpritesTest", "ScriptTest"};
 
 // Opens every layer in turn, twice, and then requests the first layer of LayerSwitchCheck. Leaks often show only on the second visit.
 // LayerSwitchCheck closes the window at the end of its steps.
@@ -44,7 +47,15 @@ void advanceSmokeTest(orc::LayerContext& layerContext)
 
 bool isVariableSet(const char* name)
 {
+	// std::getenv is standard C++ and safe here: the demo only reads the variable and never changes it.
+#ifdef _MSC_VER
+#pragma warning(push)
+#pragma warning(disable : 4996)
+#endif
 	return std::getenv(name) != nullptr;
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
 }
 
 }
@@ -68,6 +79,16 @@ void disableCrashDialogs()
 	_CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
 	_CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
 #endif
+}
+
+LayerNeighbours getLayerNeighbours(std::string_view name)
+{
+	const auto it = std::find(LAYER_NAMES.begin(), LAYER_NAMES.end(), name);
+	ORC_FATAL_CHECK(it != LAYER_NAMES.end(), "Layer {} is missing from LAYER_NAMES.", name);
+
+	const size_t index = static_cast<size_t>(it - LAYER_NAMES.begin());
+	const size_t count = LAYER_NAMES.size();
+	return LayerNeighbours{.previous = LAYER_NAMES[(index + count - 1) % count], .next = LAYER_NAMES[(index + 1) % count]};
 }
 
 void renderNavigationMenu(orc::GameLayerManager& gameLayerManager)
@@ -96,7 +117,7 @@ void drawGrid(orc::Renderer& renderer)
 	renderer.drawLine(orc::Vector2f(0.0f, 450.0f), orc::Vector2f(800.0f, 450.0f), orc::Color(255));
 }
 
-orc::Text createShowcaseLabel(const orc::Ref<orc::Font>& font, std::string_view label, const orc::Vector2f& position)
+orc::Text createGridLabel(const orc::Ref<orc::Font>& font, std::string_view label, const orc::Vector2f& position)
 {
 	orc::Text text(font, label);
 	text.setScale(0.25f, 0.25f);

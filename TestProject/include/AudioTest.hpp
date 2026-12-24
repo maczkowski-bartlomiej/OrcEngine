@@ -1,24 +1,17 @@
 #pragma once
 
-#include <Orc/Orc.hpp>
-
 #include <map>
 
-class AudioTest : public orc::GameLayer
+#include "TestLayer.hpp"
+
+class AudioTest : public TestLayer
 {
 public:
-	explicit AudioTest(orc::LayerContext& layerContext);
-	~AudioTest() override;
-
-	void onAttach() override;
-	void onDetach() override;
-
-	void onUpdate(float deltaTime) override;
-
-	void onRender() override;
-	void onGuiRender() override;
+	AudioTest(orc::LayerContext& layerContext, std::string_view name);
 
 private:
+	void renderGui() override;
+
 	enum class Buses
 	{
 		Master,

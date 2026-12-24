@@ -1,22 +1,17 @@
 #pragma once
 
-#include <Orc/Orc.hpp>
+#include "TestLayer.hpp"
 
-class InputTest : public orc::GameLayer
+class InputTest : public TestLayer
 {
 public:
-	explicit InputTest(orc::LayerContext& layerContext);
-	~InputTest() override;
-
-	void onAttach() override;
-	void onDetach() override;
-
-	void onUpdate(float deltaTime) override;
-
-	void onRender() override;
-	void onGuiRender() override;
+	InputTest(orc::LayerContext& layerContext, std::string_view name);
 
 private:
+	void update(float deltaTime) override;
+	void draw() override;
+	void renderGui() override;
+
 	orc::Sprite m_player;
 	static constexpr float SPEED = 50.0f;
 };

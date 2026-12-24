@@ -1,0 +1,10 @@
+Build the audio demo's panels and buttons once
+
+The three bus windows of AudioTest differed only in title and bus, and
+the six play buttons only in label and event path. One function,
+renderBusPanel, now draws every bus window, and one table with one loop
+draws the play buttons. "Play not existing event" stays separate because
+it aborts the app on purpose. Titles, labels, paths and order are the
+same as before.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

@@ -1,20 +1,9 @@
 #pragma once
 
-#include <Orc/Orc.hpp>
+#include "TestLayer.hpp"
 
-class AnimationTest : public orc::GameLayer
+class AnimationTest : public TestLayer
 {
 public:
-	explicit AnimationTest(orc::LayerContext& layerContext);
-	~AnimationTest() override;
-
-	void onAttach() override;
-	void onDetach() override;
-
-	void onUpdate(float deltaTime) override;
-
-	void onRender() override;
-	void onGuiRender() override;
-
-private:
+	AnimationTest(orc::LayerContext& layerContext, std::string_view name);
 };

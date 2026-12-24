@@ -7,7 +7,8 @@ The demo and integration harness: a `Menu` Game Layer and one `*Test` layer per 
 ## Key types
 
 - `Menu` (`TestProject/source/Menu.cpp`): constructs and registers every other layer.
-- `demo::` helpers (`TestProject/source/DemoUtilities.cpp`): `renderNavigationMenu` (ImGui buttons, every layer calls it in `onGuiRender`), `handleLayerNavigation` (Left/Right, in `onUpdate`), `drawGrid` (fixed 800x600), `createShowcaseLabel` (quarter-scale, top-centred).
+- `TestLayer` (`TestProject/include/TestLayer.hpp`): base of `Menu` and every `*Test` layer. Its hooks are `final` and do the log line, title, navigation, clear color and scene; a layer overrides only the steps it needs: `update`, `draw` (inside the open scene) and `renderGui` (before the navigation menu). `addTestLayer` registers a layer and gives it the same name.
+- `demo::` helpers (`TestProject/source/DemoUtilities.cpp`): `renderNavigationMenu` (ImGui buttons) and `handleLayerNavigation` (Left/Right), both called by `TestLayer`, not by each layer; `getLayerNeighbours` (previous and next name in `LAYER_NAMES`), `drawGrid` (fixed 800x600) and `createGridLabel` (quarter-scale, top-centred), both called only by `LabeledGrid` (`TestProject/include/LabeledGrid.hpp`): the labelled cells of `CirclesTest`, `RectanglesTest` and `SpritesTest`. Its `add` centres the origin and places the label: scale a drawable before `add` and rotate it after, or its origin is wrong.
 - `ScriptTestScript` (`TestProject/TestProject.Scripts/`): attached to `ScriptTest`.
 - `SmokeTestScript` and `LayerSwitchCheck` run only in the Smoke Test: see [smoke-test](smoke-test.md).
 
@@ -21,16 +22,17 @@ The demo and integration harness: a `Menu` Game Layer and one `*Test` layer per 
 
 Adding a layer:
 - Header in `TestProject/include/`, source in `TestProject/source/` (globbed by `CMakeLists.txt`).
-- Include and `addLayer` in `TestProject/source/Menu.cpp`; name in `LAYER_NAMES` in `TestProject/source/DemoUtilities.cpp`, which drives the menu buttons and the smoke test.
-- Splice the Left/Right ring by editing both neighbours' `handleLayerNavigation` arguments (`TestProject/source/`). `ScriptTest` is outside the ring.
+- Derive from `TestLayer`; the constructor takes the layer context and the name and passes both on.
+- Include and `addTestLayer` in `TestProject/source/Menu.cpp`.
+- Name in `LAYER_NAMES` in `TestProject/source/DemoUtilities.cpp`; when it is missing, the demo stops at startup with a FATAL line. This one list gives the order of the menu buttons, the smoke test's tour and the Left/Right ring; `ScriptTest` is in the ring.
 - A layer only for the Smoke Test is registered differently: see [smoke-test](smoke-test.md).
 
 Names, all fatal if wrong:
 - Script classes are found by full name, e.g. `TestProject.Scripts.SmokeTestScript` (`TestProject/source/Menu.cpp`, `TestProject/source/ScriptTest.cpp`). Both are created at startup (the smoke script only in a smoke run), so a rename of class or namespace aborts there. The DLL name is repeated in `TestProject/source/main.cpp`.
 - Keys `arial_font`, `soldier_texture`, `zombie_texture`, `gradient_texture` (`TestProject/assets/fonts.xml`, `TestProject/assets/textures.xml`) are used from C++ and partly C#; `small_texture` only from `TestProject/TestProject.Scripts/SmokeTestScript.cs`.
 - Audio paths "bus:/", "bus:/SFX", "bus:/Music", "event:/SFX/sfx1" to 3, "event:/Music/music1" to 3 (`TestProject/source/AudioTest.cpp`). "Play not existing event" aborts the app.
-- Not loaded or used: `TestProject/assets/animations/player.xml`, `TestProject/assets/fonts/copperplate.ttf`, `player_animation` in `TestProject/assets/animations.xml`.
-- Binaries: `TestProject/assets/audio/` (Master, Master.strings, Music, SFX banks), `TestProject/assets/textures/` (gradient, small, soldier, zombie), `TestProject/assets/fonts/` (arial, copperplate).
+- `player_animation` (`TestProject/assets/animations.xml`) is loaded by the engine at startup, but nothing uses it.
+- Binaries: `TestProject/assets/audio/` (Master, Master.strings, Music, SFX banks), `TestProject/assets/textures/` (gradient, small, soldier, zombie), `TestProject/assets/fonts/` (arial).
 
 Running:
 - Working directory must be the executable's, the preset build folder (build/<preset>): assets, shaders, script DLLs and logs/TestProject.log are relative (`TestProject/source/main.cpp`, `CMakeLists.txt`, `CMakePresets.json`).

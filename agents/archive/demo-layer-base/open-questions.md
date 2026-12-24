@@ -1,0 +1,2 @@
+- 06: Is the `AudioTest` picture difference ("Pause" bright blue before, dark blue after) accepted? Accepted by the human on 2026-12-24; likely cause mouse movement, not confirmed -> human
+- 06: The throwaway script `capture_layers.py` (in the git-ignored scratch folder) is not reliable while the PC is in use: its first run and one of five extra walks ended with exit 1; cause not found. Keep and repair it, or drop it? -> human

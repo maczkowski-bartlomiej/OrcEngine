@@ -1,9 +1,7 @@
 #include "InputTest.hpp"
 
-#include "DemoUtilities.hpp"
-
-InputTest::InputTest(orc::LayerContext& layerContext)
-	: orc::GameLayer(layerContext)
+InputTest::InputTest(orc::LayerContext& layerContext, std::string_view name)
+	: TestLayer(layerContext, name)
 {
 	orc::Ref<orc::Texture> soldierTexture = m_layerContext.textureResources.getResource("soldier_texture");
 	m_player.setTexture(soldierTexture);
@@ -11,24 +9,8 @@ InputTest::InputTest(orc::LayerContext& layerContext)
 	m_player.setPosition(orc::Vector2f(400.0f, 300.0f));
 }
 
-InputTest::~InputTest()
+void InputTest::update(float deltaTime)
 {
-}
-
-void InputTest::onAttach()
-{
-	ORC_LOG_INFO("Switching to InputTest.");
-	m_layerContext.window.setTitle("InputTest");
-}
-
-void InputTest::onDetach()
-{
-}
-
-void InputTest::onUpdate(float deltaTime)
-{
-	demo::handleLayerNavigation(m_layerContext, "CirclesTest", "Menu");
-
 	if (m_layerContext.input.isKeyPressed(orc::Keyboard::Key::A))
 	{
 		m_player.move(-SPEED * deltaTime, 0.0f);
@@ -54,16 +36,12 @@ void InputTest::onUpdate(float deltaTime)
 	m_player.setRotation(angle);
 }
 
-void InputTest::onRender()
+void InputTest::draw()
 {
-	m_layerContext.renderer.setClearColor(orc::Color(25, 25, 25, 255));
-
-	m_layerContext.renderer.beginScene(m_camera);
 	m_layerContext.renderer.draw(m_player);
-	m_layerContext.renderer.endScene();
 }
 
-void InputTest::onGuiRender()
+void InputTest::renderGui()
 {
 	ImGui::Begin("Player Control Help");
 	{
@@ -137,6 +115,4 @@ void InputTest::onGuiRender()
 		ImGui::Text("Scroll:   (%.1f, %.1f)", scrollDelta.x, scrollDelta.y);
 	}
 	ImGui::End();
-
-	demo::renderNavigationMenu(m_layerContext.gameLayerManager);
 }

@@ -1,30 +1,16 @@
 #pragma once
 
-#include <vector>
+#include "LabeledGrid.hpp"
+#include "TestLayer.hpp"
 
-#include <Orc/Orc.hpp>
-
-class RectanglesTest : public orc::GameLayer
+class RectanglesTest : public TestLayer
 {
 public:
-	explicit RectanglesTest(orc::LayerContext& layerContext);
-	~RectanglesTest() override;
-
-	void onAttach() override;
-	void onDetach() override;
-
-	void onUpdate(float deltaTime) override;
-
-	void onRender() override;
-	void onGuiRender() override;
+	RectanglesTest(orc::LayerContext& layerContext, std::string_view name);
 
 private:
-	struct GridItem
-	{
-		orc::Rectangle shape;
-		orc::Text label;
-	};
+	void update(float deltaTime) override;
+	void draw() override;
 
-	std::vector<GridItem> m_items;
-	orc::Rectangle* m_rectangle4 = nullptr;
+	demo::LabeledGrid<orc::Rectangle> m_grid;
 };

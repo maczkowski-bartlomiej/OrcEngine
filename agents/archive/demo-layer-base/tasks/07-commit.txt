@@ -1,0 +1,8 @@
+Name the demo grid locals after their Drawable
+
+The locals that fill the grids of the circles, rectangles and sprites
+Test Layers were named "shape", a term GLOSSARY.md lists under _Avoid_
+for "Drawable". They are now named circle, rectangle and sprite. Only
+names change; values, order and calls stay the same.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

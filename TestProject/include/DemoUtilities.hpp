@@ -15,11 +15,20 @@ bool isHiddenRun();
 // Sends the messages of the C++ runtime to stderr instead of a dialog that waits for a click.
 void disableCrashDialogs();
 
+struct LayerNeighbours
+{
+	std::string_view previous;
+	std::string_view next;
+};
+
+// The layers before and after the name in LAYER_NAMES; wraps around at both ends. A name that is not in the list is fatal.
+LayerNeighbours getLayerNeighbours(std::string_view name);
+
 void renderNavigationMenu(orc::GameLayerManager& gameLayerManager);
 
 void drawGrid(orc::Renderer& renderer);
 
-orc::Text createShowcaseLabel(const orc::Ref<orc::Font>& font, std::string_view label, const orc::Vector2f& position);
+orc::Text createGridLabel(const orc::Ref<orc::Font>& font, std::string_view label, const orc::Vector2f& position);
 
 void handleLayerNavigation(orc::LayerContext& layerContext, std::string_view prevLayer, std::string_view nextLayer);
 

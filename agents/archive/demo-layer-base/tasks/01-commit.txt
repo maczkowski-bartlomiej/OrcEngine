@@ -1,0 +1,11 @@
+Silence the getenv warning in DemoUtilities
+
+MSVC reported C4996 whenever it compiled DemoUtilities.cpp. std::getenv
+is standard C++ and safe here, because the demo only reads the variable
+and never changes it.
+
+The warning is disabled for that one call with push, disable and pop,
+because "suppress" did not silence it. The pragmas stand inside
+#ifdef _MSC_VER, so GCC and Clang never see them.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

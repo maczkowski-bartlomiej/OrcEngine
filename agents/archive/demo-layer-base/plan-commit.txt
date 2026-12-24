@@ -1,0 +1,6 @@
+Plan demo-layer-base
+
+The demo's layers get one base class, one order and one grid type, and the audio panels one function.
+The camera controls, a wrong border and the getenv warning are fixed, and two unused assets go away.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
