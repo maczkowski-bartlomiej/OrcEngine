@@ -153,7 +153,7 @@ cmake --preset windows-release
 cmake --build --preset windows-release
 ```
 
-To build only the engine, configure with `-DORC_BUILD_TEST_PROJECT=OFF`.
+The demo is built by default only when the engine is the top-level project. To build only the engine, configure with `-DORC_BUILD_TEST_PROJECT=OFF`.
 
 ## Run
 
@@ -172,3 +172,104 @@ cd build/linux-debug
 cd build/windows-debug
 .\TestProject.exe
 ```
+
+## Use the engine in a game
+
+A game lives in its own repository, with the engine in the subfolder `engine/`, for example as a Git submodule. The game compiles the engine itself, so you can debug and change the engine from the game.
+
+```text
+MyGame/
+    CMakeLists.txt
+    engine/                 this repository
+    source/main.cpp
+    MyGame.Scripts/MyGame.Scripts.csproj
+    assets/
+```
+
+### CMakeLists.txt
+
+```cmake
+cmake_minimum_required(VERSION 3.25)
+
+project(MyGame LANGUAGES CXX)
+
+add_subdirectory(engine)
+
+add_executable(MyGame source/main.cpp)
+target_link_libraries(MyGame PRIVATE OrcEngine)
+
+orc_deploy(MyGame
+    SCRIPTS MyGame.Scripts/MyGame.Scripts.csproj
+    ASSETS assets
+)
+```
+
+`OrcEngine` passes C++20 on to the game. On every build, `orc_deploy` puts the runtime files next to the executable:
+
+- Always: the FMOD libraries, `nethost.dll` (Windows), the engine's shaders in `shaders/` and the C# SDK.
+- `SCRIPTS` (optional): the C# project of the game.
+- `ASSETS` (optional): a folder that is deployed as `assets/`.
+
+### vcpkg and FMOD
+
+The engine's presets are not used in a game, so the game's own preset sets:
+
+- `CMAKE_TOOLCHAIN_FILE` (`toolchainFile` in a preset): `<VCPKG_ROOT>/scripts/buildsystems/vcpkg.cmake`.
+- `VCPKG_TARGET_TRIPLET`: `x64-windows` or `x64-linux`.
+
+vcpkg reads only the `vcpkg.json` of the game, not the one of the engine. Either list the engine's packages in the game's `vcpkg.json`, or set the cache variable `VCPKG_MANIFEST_DIR` to the engine's folder.
+
+FMOD is found through `FMOD_ROOT`, as for the engine itself.
+
+### Scripts
+
+The scripts project must reference the C# SDK:
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\engine\OrcEngine.Scripting\OrcEngine.Scripting.csproj" />
+	</ItemGroup>
+
+</Project>
+```
+
+### Code
+
+The engine contains `main`. The game defines two functions:
+
+```cpp
+#include <Orc/Orc.hpp>
+
+orc::Config orc::getEngineConfig()
+{
+	orc::Config config;
+	config.scriptAssemblyPath = "MyGame.Scripts.dll";
+	config.videoSettings.title = "My Game";
+	return config;
+}
+
+void orc::onEngineStart(orc::Engine& engine)
+{
+	// Add the first Game Layer to engine.getLayerContext().gameLayerManager here.
+}
+```
+
+- `scriptAssemblyPath` names the DLL of the scripts project. Leave it empty in a game without scripts.
+- `shadersPath` is only for a game with its own shaders: the path of their Manifest.
+
+At startup the engine loads these files. A missing file ends the game; an empty Manifest does not.
+
+- The Manifests `assets/fonts.xml`, `assets/textures.xml` and `assets/animations.xml`.
+- The FMOD Banks `assets/audio/Master.bank` and `assets/audio/Master.strings.bank`.
+
+### Run the game
+
+Start the game in the folder of its executable, because it loads `assets/` and `shaders/` relative to the current folder.
+
+A game never saves its own files in `assets/` or `shaders/` there: each build makes both folders equal to their source and deletes everything else. The game's own shaders live under `assets/`, because `shaders/` belongs to the engine.

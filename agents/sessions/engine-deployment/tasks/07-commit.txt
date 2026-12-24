@@ -1,0 +1,14 @@
+Let a game include the engine as a subfolder
+
+A game in its own repository can now add the engine with add_subdirectory.
+The demo is built by default only when the engine is the top-level project,
+and OrcEngine passes C++20 on to the game, because CMAKE_CXX_STANDARD holds
+only for the engine's folder and the game compiles the engine's headers.
+
+The README explains the setup: the CMakeLists.txt of a game, vcpkg, the
+scripts project, the two functions a game defines and the files it needs.
+
+The build card has the rule and its reason. The cards build and test-project
+are shortened to fit the size limit.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

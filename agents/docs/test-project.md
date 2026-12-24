@@ -36,5 +36,5 @@ Names, all fatal if wrong:
 - Binaries: `TestProject/assets/audio/` (Master, Master.strings, Music, SFX banks), `TestProject/assets/textures/` (gradient, small, soldier, zombie), `TestProject/assets/fonts/` (arial).
 
 Running:
-- Working directory must be the executable's, the preset build folder (build/<preset>): assets, shaders, script DLLs and logs/TestProject.log are relative (`TestProject/source/main.cpp`, `CMakeLists.txt`, `CMakePresets.json`).
+- Working directory must be the executable's, build/<preset>: assets, shaders, script DLLs and logs/TestProject.log are relative (`TestProject/source/main.cpp`).
 - Every build deploys the assets (`cmake/OrcDeploy.cmake`).

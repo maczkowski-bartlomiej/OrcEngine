@@ -14,7 +14,8 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(OrcWarnings)
 include(OrcDeploy)
 
-option(ORC_BUILD_TEST_PROJECT "Build TestProject demo" ON)
+# Off by default in a game that adds the engine as a subfolder.
+option(ORC_BUILD_TEST_PROJECT "Build TestProject demo" ${PROJECT_IS_TOP_LEVEL})
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -79,6 +80,9 @@ target_link_libraries(OrcEngine
         OpenGL::GL
         DotNet::Nethost
 )
+
+# CMAKE_CXX_STANDARD holds only for this folder, and a game compiles the engine's headers.
+target_compile_features(OrcEngine PUBLIC cxx_std_20)
 
 # PUBLIC: Core/Platform.hpp (a public header) branches on ORC_DEBUG, so the engine and
 # every consumer must agree on it. Every config without it counts as release.

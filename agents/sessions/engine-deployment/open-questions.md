@@ -1,3 +1,5 @@
 - 03: The smoke run compares no pictures because all six Reference Pictures (CameraTest, CirclesTest, InputTest, RectanglesTest, SpritesTest, ScriptTest) are not approved yet; approve them? -> human
 - 04: The smoke run compared no pictures, so "the shaders still draw the same" rests on their unchanged content; compare the demo by eye or approve the Reference Pictures? -> human
 - 04: `cmake/OrcMirrorDirectory.cmake:37`: `file(COPY)` misses a second edit within one second of the deployed version; compare contents instead (`file(COPY_FILE ... ONLY_IF_DIFFERENT)`)? See tasks/04-report-1.md -> review fixes
+- 06: The smoke run compared no pictures (same cause as 03: Reference Pictures not approved yet) -> human
+- 06: `agents/docs/test-project.md` and `agents/docs/build.md` are over 4096 bytes -> review fixes (done by the Cards task after task 07, not repeated in NN-review-fixes.md)
