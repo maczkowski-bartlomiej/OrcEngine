@@ -81,7 +81,7 @@ Color Sprite::getColor() const
 
 FloatRect Sprite::getLocalRect() const
 {
-	return getTextureRect();
+	return FloatRect(0.0f, 0.0f, m_textureRect.width, m_textureRect.height);
 }
 
 Animator& Sprite::getAnimator()

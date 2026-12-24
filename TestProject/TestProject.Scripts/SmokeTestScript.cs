@@ -25,7 +25,7 @@ public class SmokeTestScript : Orc.Script
 		using (var sprite = new Sprite(Context.TextureResources.GetResource("small_texture"), new Vector2f(70f, 10f)))
 		{
 			_ = sprite.GlobalRect;
-			sprite.TextureRect = new FloatRect(0f, 0f, 20f, 15f);
+			sprite.TextureRect = new FloatRect(10f, 5f, 20f, 15f);
 			Check(sprite.GlobalRect == new FloatRect(70f, 10f, 20f, 15f), $"Sprite.TextureRect left the bounds at {sprite.GlobalRect}");
 		}
 	}
