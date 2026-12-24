@@ -2,23 +2,17 @@
 
 #include <vector>
 
-#include <Orc/Orc.hpp>
+#include "TestLayer.hpp"
 
-class RectanglesTest : public orc::GameLayer
+class RectanglesTest : public TestLayer
 {
 public:
-	explicit RectanglesTest(orc::LayerContext& layerContext);
-	~RectanglesTest() override;
-
-	void onAttach() override;
-	void onDetach() override;
-
-	void onUpdate(float deltaTime) override;
-
-	void onRender() override;
-	void onGuiRender() override;
+	RectanglesTest(orc::LayerContext& layerContext, std::string_view name);
 
 private:
+	void update(float deltaTime) override;
+	void draw() override;
+
 	struct GridItem
 	{
 		orc::Rectangle shape;

@@ -1,0 +1,15 @@
+Give all Test Layers one base class and one order
+
+Add TestLayer, the base of Menu and the eight other Test Layers. Its
+final hooks do the log line, title, navigation, clear color and scene,
+so a layer cannot forget the navigation and stop the Smoke Test's tour.
+A layer overrides only update, draw and renderGui.
+
+LAYER_NAMES is now the only order: menu buttons, tour and the Left/Right
+ring all follow it, and ScriptTest joins the ring. The neighbours come
+from getLayerNeighbours; a name missing from the list is fatal at
+startup. addTestLayer gives the manager and the layer the same name.
+
+Update the rendering, smoke-test and test-project cards.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

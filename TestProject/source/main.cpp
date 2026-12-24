@@ -25,6 +25,7 @@ void orc::onEngineStart(orc::Engine& engine)
 {
 	ORC_LOG_INFO("Test Project v.{}.{}.{}", 0, 0, 1);
 
-	engine.getLayerContext().gameLayerManager.addLayer("Menu", orc::createRef<Menu>(engine.getLayerContext()));
-	engine.getLayerContext().gameLayerManager.requestActiveLayer("Menu");
+	constexpr std::string_view MENU_NAME = "Menu";
+	addTestLayer<Menu>(engine.getLayerContext(), MENU_NAME);
+	engine.getLayerContext().gameLayerManager.requestActiveLayer(MENU_NAME);
 }

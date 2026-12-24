@@ -9,6 +9,15 @@ namespace demo {
 // True when scripts/smoke.py started the demo.
 bool isSmokeTest();
 
+struct LayerNeighbours
+{
+	std::string_view previous;
+	std::string_view next;
+};
+
+// The layers before and after the name in LAYER_NAMES; wraps around at both ends. A name that is not in the list is fatal.
+LayerNeighbours getLayerNeighbours(std::string_view name);
+
 void renderNavigationMenu(orc::GameLayerManager& gameLayerManager);
 
 void drawGrid(orc::Renderer& renderer);

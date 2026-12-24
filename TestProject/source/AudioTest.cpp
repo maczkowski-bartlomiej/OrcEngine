@@ -1,42 +1,14 @@
 #include "AudioTest.hpp"
 
-#include "DemoUtilities.hpp"
-
-AudioTest::AudioTest(orc::LayerContext& layerContext)
-	: orc::GameLayer(layerContext)
+AudioTest::AudioTest(orc::LayerContext& layerContext, std::string_view name)
+	: TestLayer(layerContext, name)
 {
 	m_buses[Buses::Master] = m_layerContext.audio.getBus("bus:/");
 	m_buses[Buses::Sfx] = m_layerContext.audio.getBus("bus:/SFX");
 	m_buses[Buses::Music] = m_layerContext.audio.getBus("bus:/Music");
 }
 
-AudioTest::~AudioTest()
-{
-}
-
-void AudioTest::onAttach()
-{
-	ORC_LOG_INFO("Switching to AudioTest.");
-	m_layerContext.window.setTitle("AudioTest");
-}
-
-void AudioTest::onDetach()
-{
-}
-
-void AudioTest::onUpdate(float deltaTime)
-{
-	demo::handleLayerNavigation(m_layerContext, "AnimationTest", "CameraTest");
-}
-
-void AudioTest::onRender()
-{
-	m_layerContext.renderer.setClearColor(orc::Color(25, 25, 25, 255));
-	m_layerContext.renderer.beginScene(m_camera);
-	m_layerContext.renderer.endScene();
-}
-
-void AudioTest::onGuiRender()
+void AudioTest::renderGui()
 {
 	ImGui::Begin("Audio testing");
 	{
@@ -144,6 +116,4 @@ void AudioTest::onGuiRender()
 		ImGui::Text("Is paused = %s", m_buses[Buses::Master]->isPaused() ? "True" : "False");
 	}
 	ImGui::End();
-
-	demo::renderNavigationMenu(m_layerContext.gameLayerManager);
 }

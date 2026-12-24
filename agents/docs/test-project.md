@@ -7,7 +7,8 @@ The demo and integration harness: a `Menu` Game Layer and one `*Test` layer per 
 ## Key types
 
 - `Menu` (`TestProject/source/Menu.cpp`): constructs and registers every other layer.
-- `demo::` helpers (`TestProject/source/DemoUtilities.cpp`): `renderNavigationMenu` (ImGui buttons, every layer calls it in `onGuiRender`), `handleLayerNavigation` (Left/Right, in `onUpdate`), `drawGrid` (fixed 800x600), `createShowcaseLabel` (quarter-scale, top-centred).
+- `TestLayer` (`TestProject/include/TestLayer.hpp`): base of `Menu` and every `*Test` layer. Its hooks are `final` and do the log line, title, navigation, clear color and scene; a layer overrides only the steps it needs: `update`, `draw` (inside the open scene) and `renderGui` (before the navigation menu). `addTestLayer` registers a layer and gives it the same name.
+- `demo::` helpers (`TestProject/source/DemoUtilities.cpp`): `renderNavigationMenu` (ImGui buttons) and `handleLayerNavigation` (Left/Right), both called by `TestLayer`, not by each layer; `getLayerNeighbours` (previous and next name in `LAYER_NAMES`), `drawGrid` (fixed 800x600), `createShowcaseLabel` (quarter-scale, top-centred).
 - `ScriptTestScript` (`TestProject/TestProject.Scripts/`): attached to `ScriptTest`.
 - `SmokeTestScript` and `LayerSwitchCheck` run only in the Smoke Test: see [smoke-test](smoke-test.md).
 
@@ -21,8 +22,9 @@ The demo and integration harness: a `Menu` Game Layer and one `*Test` layer per 
 
 Adding a layer:
 - Header in `TestProject/include/`, source in `TestProject/source/` (globbed by `CMakeLists.txt`).
-- Include and `addLayer` in `TestProject/source/Menu.cpp`; name in `LAYER_NAMES` in `TestProject/source/DemoUtilities.cpp`, which drives the menu buttons and the smoke test.
-- Splice the Left/Right ring by editing both neighbours' `handleLayerNavigation` arguments (`TestProject/source/`). `ScriptTest` is outside the ring.
+- Derive from `TestLayer`; the constructor takes the layer context and the name and passes both on.
+- Include and `addTestLayer` in `TestProject/source/Menu.cpp`.
+- Name in `LAYER_NAMES` in `TestProject/source/DemoUtilities.cpp`; when it is missing, the demo stops at startup with a FATAL line. This one list gives the order of the menu buttons, the smoke test's tour and the Left/Right ring; `ScriptTest` is in the ring.
 - A layer only for the Smoke Test is registered differently: see [smoke-test](smoke-test.md).
 
 Names, all fatal if wrong:

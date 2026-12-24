@@ -2,23 +2,17 @@
 
 #include <vector>
 
-#include <Orc/Orc.hpp>
+#include "TestLayer.hpp"
 
-class CirclesTest : public orc::GameLayer
+class CirclesTest : public TestLayer
 {
 public:
-	explicit CirclesTest(orc::LayerContext& layerContext);
-	~CirclesTest() override;
-
-	void onAttach() override;
-	void onDetach() override;
-
-	void onUpdate(float deltaTime) override;
-
-	void onRender() override;
-	void onGuiRender() override;
+	CirclesTest(orc::LayerContext& layerContext, std::string_view name);
 
 private:
+	void update(float deltaTime) override;
+	void draw() override;
+
 	struct GridItem
 	{
 		orc::Circle shape;

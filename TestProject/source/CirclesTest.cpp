@@ -2,8 +2,8 @@
 
 #include "DemoUtilities.hpp"
 
-CirclesTest::CirclesTest(orc::LayerContext& layerContext)
-	: orc::GameLayer(layerContext)
+CirclesTest::CirclesTest(orc::LayerContext& layerContext, std::string_view name)
+	: TestLayer(layerContext, name)
 {
 	orc::Ref<orc::Texture> gradientTexture = m_layerContext.textureResources.getResource("gradient_texture");
 	orc::Ref<orc::Font> font = m_layerContext.fontResources.getResource("arial_font");
@@ -116,33 +116,13 @@ CirclesTest::CirclesTest(orc::LayerContext& layerContext)
 	m_circle11 = &m_items[10].shape;
 }
 
-CirclesTest::~CirclesTest()
+void CirclesTest::update(float deltaTime)
 {
-}
-
-void CirclesTest::onAttach()
-{
-	ORC_LOG_INFO("Switching to CirclesTest.");
-	m_layerContext.window.setTitle("CirclesTest");
-}
-
-void CirclesTest::onDetach()
-{
-}
-
-void CirclesTest::onUpdate(float deltaTime)
-{
-	demo::handleLayerNavigation(m_layerContext, "CameraTest", "InputTest");
-
 	m_circle11->rotate(45.0f * deltaTime);
 }
 
-void CirclesTest::onRender()
+void CirclesTest::draw()
 {
-	m_layerContext.renderer.setClearColor(orc::Color(25, 25, 25, 255));
-
-	m_layerContext.renderer.beginScene(m_camera);
-
 	for (const auto& item : m_items)
 	{
 		m_layerContext.renderer.draw(item.shape);
@@ -150,11 +130,4 @@ void CirclesTest::onRender()
 	}
 
 	demo::drawGrid(m_layerContext.renderer);
-
-	m_layerContext.renderer.endScene();
-}
-
-void CirclesTest::onGuiRender()
-{
-	demo::renderNavigationMenu(m_layerContext.gameLayerManager);
 }

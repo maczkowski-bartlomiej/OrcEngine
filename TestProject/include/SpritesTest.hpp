@@ -2,23 +2,17 @@
 
 #include <vector>
 
-#include <Orc/Orc.hpp>
+#include "TestLayer.hpp"
 
-class SpritesTest : public orc::GameLayer
+class SpritesTest : public TestLayer
 {
 public:
-	explicit SpritesTest(orc::LayerContext& layerContext);
-	~SpritesTest() override;
-
-	void onAttach() override;
-	void onDetach() override;
-
-	void onUpdate(float deltaTime) override;
-
-	void onRender() override;
-	void onGuiRender() override;
+	SpritesTest(orc::LayerContext& layerContext, std::string_view name);
 
 private:
+	void update(float deltaTime) override;
+	void draw() override;
+
 	struct GridItem
 	{
 		orc::Sprite shape;

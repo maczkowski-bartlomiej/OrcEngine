@@ -1,22 +1,17 @@
 #pragma once
 
-#include <Orc/Orc.hpp>
+#include "TestLayer.hpp"
 
-class CameraTest : public orc::GameLayer
+class CameraTest : public TestLayer
 {
 public:
-	explicit CameraTest(orc::LayerContext& layerContext);
-	~CameraTest() override;
-
-	void onAttach() override;
-	void onDetach() override;
-
-	void onUpdate(float deltaTime) override;
-
-	void onRender() override;
-	void onGuiRender() override;
+	CameraTest(orc::LayerContext& layerContext, std::string_view name);
 
 private:
+	void update(float deltaTime) override;
+	void draw() override;
+	void renderGui() override;
+
 	orc::Sprite m_sprite1;
 	orc::Sprite m_sprite2;
 };

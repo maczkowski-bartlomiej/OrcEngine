@@ -1,9 +1,7 @@
 #include "CameraTest.hpp"
 
-#include "DemoUtilities.hpp"
-
-CameraTest::CameraTest(orc::LayerContext& layerContext)
-	: orc::GameLayer(layerContext)
+CameraTest::CameraTest(orc::LayerContext& layerContext, std::string_view name)
+	: TestLayer(layerContext, name)
 {
 	orc::Ref<orc::Texture> zombieTexture = m_layerContext.textureResources.getResource("zombie_texture");
 	m_sprite1 = orc::Sprite(zombieTexture, orc::Vector2f(400.0f, 300.0f));
@@ -13,24 +11,8 @@ CameraTest::CameraTest(orc::LayerContext& layerContext)
 	m_sprite2.setOrigin(m_sprite2.getGlobalRect().getSize() / 2.0f);
 }
 
-CameraTest::~CameraTest()
+void CameraTest::update(float deltaTime)
 {
-}
-
-void CameraTest::onAttach()
-{
-	ORC_LOG_INFO("Switching to CameraTest.");
-	m_layerContext.window.setTitle("CameraTest");
-}
-
-void CameraTest::onDetach()
-{
-}
-
-void CameraTest::onUpdate(float deltaTime)
-{
-	demo::handleLayerNavigation(m_layerContext, "AudioTest", "CirclesTest");
-
 	const float scrollY = m_layerContext.input.getMouseScrollDelta().y;
 	if (scrollY > 0.0f)
 	{
@@ -67,16 +49,13 @@ void CameraTest::onUpdate(float deltaTime)
 	}
 }
 
-void CameraTest::onRender()
+void CameraTest::draw()
 {
-	m_layerContext.renderer.setClearColor(orc::Color(25, 25, 25, 255));
-	m_layerContext.renderer.beginScene(m_camera);
 	m_layerContext.renderer.draw(m_sprite1);
 	m_layerContext.renderer.draw(m_sprite2);
-	m_layerContext.renderer.endScene();
 }
 
-void CameraTest::onGuiRender()
+void CameraTest::renderGui()
 {
 	ImGui::Begin("Camera control help");
 	{
@@ -102,6 +81,4 @@ void CameraTest::onGuiRender()
 		ImGui::Text("rotation = %f", rotation);
 	}
 	ImGui::End();
-
-	demo::renderNavigationMenu(m_layerContext.gameLayerManager);
 }
