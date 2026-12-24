@@ -16,7 +16,7 @@ A thin layer over FMOD Studio: loads banks, plays fire-and-forget Audio Events a
 
 - `Engine` creates `Audio`, calls `update` once per frame (with or without an active layer), and destroys it after layers and resources (`OrcEngine/source/Orc/Engine/Engine.cpp`).
 - Layers reach it through `LayerContext`; C# through glue in `OrcEngine/source/Orc/Script/Scripting.cpp` and `OrcEngine.Scripting/Orc/Audio.cs`.
-- FMOD is a manually installed SDK (`cmake/FindFMOD.cmake`), linked `PUBLIC`; its libraries are copied next to the demo (`CMakeLists.txt`).
+- FMOD is a manually installed SDK (`cmake/FindFMOD.cmake`), linked `PUBLIC`; `orc_deploy` copies its libraries next to the executable (`cmake/OrcDeploy.cmake`).
 
 ## Rules
 
@@ -25,7 +25,7 @@ Banks and names (`OrcEngine/source/Orc/Audio/Audio.cpp`):
 - Master and strings banks have default paths and are mandatory (`OrcEngine/include/Orc/Audio/Audio.hpp`). Other banks must be listed by the app (`TestProject/source/main.cpp`).
 - Paths look like "event:/SFX/sfx1", "bus:/" (master), "bus:/SFX", "bus:/Music". Buses and events are authored in the banks; the engine creates and pre-loads no bus. No FMOD Studio project is in the repo.
 - A missing bank, or a wrong event or bus name, is fatal; there is no existence query. The demo's "Play not existing event" button aborts on purpose (`TestProject/source/AudioTest.cpp`).
-- Bank paths resolve from the working directory. The demo copies assets only as a `TestProject` post-build step, so a bank change alone may not be recopied (`CMakeLists.txt`).
+- Bank paths resolve from the working directory. Every build deploys the assets, so a changed bank alone is copied too (`cmake/OrcDeploy.cmake`).
 
 Playback:
 - `play` starts an instance and releases it at once: no handle, so no per-sound stop, parameter, position or volume (`OrcEngine/source/Orc/Audio/Audio.cpp`).

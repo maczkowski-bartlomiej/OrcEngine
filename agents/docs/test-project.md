@@ -37,4 +37,4 @@ Names, all fatal if wrong:
 
 Running:
 - Working directory must be the executable's, the preset build folder (build/<preset>): assets, shaders, script DLLs and logs/TestProject.log are relative (`TestProject/source/main.cpp`, `CMakeLists.txt`, `CMakePresets.json`).
-- Assets are copied only when the executable relinks (`CMakeLists.txt`).
+- Every build deploys the assets (`cmake/OrcDeploy.cmake`).

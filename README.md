@@ -156,7 +156,7 @@ To build only the engine, configure with `-DORC_BUILD_TEST_PROJECT=OFF`.
 
 ## Run
 
-The demo executable is `TestProject`. After each build the FMOD runtime libraries, `assets/` and `shaders/` are copied next to it, so run it from its build directory:
+The demo executable is `TestProject`. Each build makes `assets/` and `shaders/` next to it equal to their source folders, and deploys the FMOD runtime libraries, `nethost.dll` (Windows), the C# SDK and the scripts there, so run it from its build directory:
 
 **Linux:**
 

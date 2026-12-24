@@ -1,0 +1,1 @@
+- 03: The smoke run compares no pictures because all six Reference Pictures (CameraTest, CirclesTest, InputTest, RectanglesTest, SpritesTest, ScriptTest) are not approved yet; approve them? -> human

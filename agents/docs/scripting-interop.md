@@ -18,7 +18,7 @@ Hosts .NET 10 and carries calls both ways: Script callbacks in, SDK calls out.
 - `Engine` creates `Scripting` right after the logger; shutdown clears layers, calls `verifyShutdown`, then frees resources and subsystems (`OrcEngine/source/Orc/Engine/Engine.cpp`).
 - `GameLayer` owns the scripts and dispatches to them; `renderScripts` opens its own scene (`OrcEngine/source/Orc/Engine/GameLayer.cpp`). Layer switches repeat `OnAttach`/`OnDetach` (`OrcEngine/source/Orc/Engine/GameLayerManager.cpp`).
 - Load order: hostfxr, SDK assembly, `ScriptRuntime.Initialize`, then the optional consumer assembly (`OrcEngine/source/Orc/Script/Scripting.cpp`). Relative paths, the runtime config included, resolve against the working directory.
-- Only the `TestProject` targets build the C# assemblies and copy `nethost` (`CMakeLists.txt`).
+- `orc_deploy` builds the C# assemblies and copies `nethost.dll` (`cmake/OrcDeploy.cmake`).
 
 ## Rules
 

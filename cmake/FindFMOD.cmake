@@ -138,13 +138,15 @@ function(_fmod_soname library out_var)
     endif()
 endfunction()
 
+# GLOBAL: a game that includes the engine as a subfolder must see the targets, because
+# orc_deploy runs in the game's folder.
 if(FMOD_FOUND)
     if(WIN32)
         get_filename_component(FMOD_CORE_SONAME "${FMOD_CORE_DLL}" NAME)
         get_filename_component(FMOD_STUDIO_SONAME "${FMOD_STUDIO_DLL}" NAME)
 
         if(NOT TARGET FMOD::Core)
-            add_library(FMOD::Core SHARED IMPORTED)
+            add_library(FMOD::Core SHARED IMPORTED GLOBAL)
             set_target_properties(FMOD::Core PROPERTIES
                 IMPORTED_LOCATION "${FMOD_CORE_DLL}"
                 IMPORTED_IMPLIB "${FMOD_CORE_LIBRARY}"
@@ -153,7 +155,7 @@ if(FMOD_FOUND)
         endif()
 
         if(NOT TARGET FMOD::Studio)
-            add_library(FMOD::Studio SHARED IMPORTED)
+            add_library(FMOD::Studio SHARED IMPORTED GLOBAL)
             set_target_properties(FMOD::Studio PROPERTIES
                 IMPORTED_LOCATION "${FMOD_STUDIO_DLL}"
                 IMPORTED_IMPLIB "${FMOD_STUDIO_LIBRARY}"
@@ -166,7 +168,7 @@ if(FMOD_FOUND)
         _fmod_soname("${FMOD_STUDIO_LIBRARY}" FMOD_STUDIO_SONAME)
 
         if(NOT TARGET FMOD::Core)
-            add_library(FMOD::Core SHARED IMPORTED)
+            add_library(FMOD::Core SHARED IMPORTED GLOBAL)
             set_target_properties(FMOD::Core PROPERTIES
                 IMPORTED_LOCATION "${FMOD_CORE_LIBRARY}"
                 IMPORTED_SONAME "${FMOD_CORE_SONAME}"
@@ -175,7 +177,7 @@ if(FMOD_FOUND)
         endif()
 
         if(NOT TARGET FMOD::Studio)
-            add_library(FMOD::Studio SHARED IMPORTED)
+            add_library(FMOD::Studio SHARED IMPORTED GLOBAL)
             set_target_properties(FMOD::Studio PROPERTIES
                 IMPORTED_LOCATION "${FMOD_STUDIO_LIBRARY}"
                 IMPORTED_SONAME "${FMOD_STUDIO_SONAME}"

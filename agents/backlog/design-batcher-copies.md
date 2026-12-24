@@ -19,8 +19,8 @@ Decided: a circle border is as thick as it is set. Today the shader makes it one
 - `OrcEngine/source/Orc/Graphics/Text.cpp`: `updateVertices`
 - `OrcEngine/source/Orc/Graphics/Shapes/Circle.cpp`: `setRadius`
 - `OrcEngine/include/Orc/Graphics/Vertex.hpp`: `Vertex`
-- `TestProject/shaders/composite2d.vert.glsl`: `v_position`, the radius attribute
-- `TestProject/shaders/composite2d.frag.glsl`: `u_textures`, the circle border
+- `OrcEngine/shaders/composite2d.vert.glsl`: `v_position`, the radius attribute
+- `OrcEngine/shaders/composite2d.frag.glsl`: `u_textures`, the circle border
 
 ## Cost
 

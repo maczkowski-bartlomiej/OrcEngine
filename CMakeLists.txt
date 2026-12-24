@@ -12,6 +12,7 @@ project(OrcEngine LANGUAGES CXX)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(OrcWarnings)
+include(OrcDeploy)
 
 option(ORC_BUILD_TEST_PROJECT "Build TestProject demo" ON)
 
@@ -109,39 +110,8 @@ if(ORC_BUILD_TEST_PROJECT)
     target_link_libraries(TestProject PRIVATE OrcEngine)
     orc_enable_warnings(TestProject)
 
-    # Automatically compile managed C# scripts into the executable directory
-    add_custom_target(TestProjectScripts ALL
-        COMMAND "${DOTNET_EXECUTABLE}" build "${CMAKE_CURRENT_SOURCE_DIR}/TestProject/TestProject.Scripts/TestProject.Scripts.csproj"
-            -c $<CONFIG>
-            -o "$<TARGET_FILE_DIR:TestProject>"
-        COMMENT "Building TestProject.Scripts (.NET CoreCLR)..."
-        VERBATIM
-    )
-    add_dependencies(TestProject TestProjectScripts)
-
-    # Look for the deployed FMOD libraries next to the executable (Linux ELF).
-    if(UNIX AND NOT APPLE)
-        set_target_properties(TestProject PROPERTIES BUILD_RPATH "$ORIGIN")
-    endif()
-
-    # Make the build directory runnable: FMOD runtime libs (under their soname),
-    # assets and shaders (the renderer loads "shaders/*.glsl" relative to the CWD).
-    add_custom_command(TARGET TestProject POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "$<TARGET_FILE:FMOD::Core>"
-            "$<TARGET_FILE_DIR:TestProject>/${FMOD_CORE_SONAME}"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "$<TARGET_FILE:FMOD::Studio>"
-            "$<TARGET_FILE_DIR:TestProject>/${FMOD_STUDIO_SONAME}"
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-            "${TEST_PROJECT_DIR}/assets"
-            "$<TARGET_FILE_DIR:TestProject>/assets"
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-            "${TEST_PROJECT_DIR}/shaders"
-            "$<TARGET_FILE_DIR:TestProject>/shaders"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "$<TARGET_FILE:DotNet::Nethost>"
-            "$<TARGET_FILE_DIR:TestProject>/"
-        VERBATIM
+    orc_deploy(TestProject
+        SCRIPTS TestProject/TestProject.Scripts/TestProject.Scripts.csproj
+        ASSETS TestProject/assets
     )
 endif()
