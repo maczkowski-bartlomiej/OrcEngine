@@ -1,4 +1,4 @@
-# ApplyZoom adds to the zoom, but the scripts use it as a factor
+# ApplyZoom adds to the zoom, but its parameter is called factor
 
 Type: bug
 Modules: window-camera, scripting-sdk, test-project
@@ -6,7 +6,7 @@ Found: 2026-12-24, session map-project
 
 ## Problem
 
-`Camera::zoom` adds its argument to the zoom. The C# method calls the argument `factor`, and `ScriptTestScript` passes `1 + scroll * 0.1`. Every scroll step then adds about 1, so scrolling down zooms in too. `SmokeTestScript` passes 1.1 with the same idea, but restores the zoom afterwards. `CameraTest` uses the method as an addition.
+`Camera::zoom` adds its argument to the zoom. The C# method calls the argument `factor`, so a script author expects it to multiply. Both test scripts made that mistake; they are corrected, and `ScriptTestScript` now sets `Zoom` with its own lower limit. `CameraTest` uses the method as an addition.
 
 Found by reading the code; not reproduced yet.
 
@@ -14,13 +14,11 @@ Found by reading the code; not reproduced yet.
 
 - `OrcEngine/source/Orc/Graphics/Camera.cpp`: `Camera::zoom`
 - `OrcEngine.Scripting/Orc/Camera.cs`: `Camera.ApplyZoom`
-- `TestProject/TestProject.Scripts/ScriptTestScript.cs`: `ScriptTestScript.OnUpdate`
-- `TestProject/TestProject.Scripts/SmokeTestScript.cs`: `SmokeTestScript.OnRender`
 - `TestProject/source/CameraTest.cpp`: `CameraTest::onUpdate`
 
 ## Cost
 
-Zooming out by scrolling is impossible in ScriptTest, and every script author can make the same mistake.
+Every script author can make the same mistake.
 
 ## Decide
 

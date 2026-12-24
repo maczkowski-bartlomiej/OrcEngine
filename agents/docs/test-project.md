@@ -24,7 +24,7 @@ Adding a layer:
 - Splice the Left/Right ring by editing both neighbours' `handleLayerNavigation` arguments (`TestProject/source/`). `ScriptTest` is outside the ring.
 
 Names, all fatal if wrong:
-- Script classes are found by full name, e.g. `TestProject.Scripts.SmokeTestScript` (`TestProject/source/Menu.cpp`, `TestProject/source/ScriptTest.cpp`). Both are created at startup, so a rename of class or namespace aborts there. The DLL name is repeated in `TestProject/source/main.cpp`.
+- Script classes are found by full name, e.g. `TestProject.Scripts.SmokeTestScript` (`TestProject/source/Menu.cpp`, `TestProject/source/ScriptTest.cpp`). Both are created at startup (the smoke script only in a smoke run), so a rename of class or namespace aborts there. The DLL name is repeated in `TestProject/source/main.cpp`.
 - Keys `arial_font`, `soldier_texture`, `zombie_texture`, `gradient_texture` (`TestProject/assets/fonts.xml`, `TestProject/assets/textures.xml`) are used from C++ and partly C#; `small_texture` only from `TestProject/TestProject.Scripts/SmokeTestScript.cs`.
 - Audio paths "bus:/", "bus:/SFX", "bus:/Music", "event:/SFX/sfx1" to 3, "event:/Music/music1" to 3 (`TestProject/source/AudioTest.cpp`). "Play not existing event" aborts the app.
 - Not loaded or used: `TestProject/assets/animations/player.xml`, `TestProject/assets/fonts/copperplate.ttf`, `player_animation` in `TestProject/assets/animations.xml`.
@@ -35,7 +35,7 @@ Running:
 - Assets are copied only when the executable relinks (`CMakeLists.txt`).
 
 Smoke test:
-- `SmokeTestScript` runs every frame `Menu` is active, in every run; it calls input, bus, camera and drawing bindings and asserts no values.
+- `Menu` attaches `SmokeTestScript` only in a smoke run; every frame it calls input, bus, camera and drawing bindings and asserts no values.
 - `ORC_SMOKE_TEST_SECONDS` > 0 makes `Menu` close the window after that time on `Menu` (`TestProject/source/Menu.cpp`).
 - Pass: exit code 0, no ERROR or FATAL line, and the log has `Scripting: managed runtime initialized`, `SmokeTestScript: lifecycle OK`, `Scripting: shutdown verified` (`OrcEngine.Scripting/Internal/ScriptRuntime.cs`, `TestProject/TestProject.Scripts/SmokeTestScript.cs`).
 - `scripts/smoke.py` runs it and checks this. It is the `[[test]]` step in `agents/workflow.toml`, so `ai.py verify` includes it.

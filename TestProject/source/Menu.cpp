@@ -29,7 +29,10 @@ Menu::Menu(orc::LayerContext& layerContext)
 		}
 	}
 
-	addScript("TestProject.Scripts.SmokeTestScript");
+	if (m_smokeTestSeconds > 0.0f)
+	{
+		addScript("TestProject.Scripts.SmokeTestScript");
+	}
 
 	m_layerContext.gameLayerManager.addLayer("AnimationTest", orc::createRef<AnimationTest>(m_layerContext));
 	m_layerContext.gameLayerManager.addLayer("AudioTest", orc::createRef<AudioTest>(m_layerContext));

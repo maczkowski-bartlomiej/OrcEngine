@@ -5,6 +5,9 @@ namespace TestProject.Scripts;
 
 public class ScriptTestScript : Orc.Script
 {
+	private const float CAMERA_ROTATION_SPEED = MathF.PI / 4f; // radians per second; drawables use degrees
+	private const float MIN_CAMERA_ZOOM = 0.1f;
+
 	private Rectangle? m_rectangle;
 	private Circle? m_circle;
 	private Sprite? m_sprite;
@@ -14,22 +17,29 @@ public class ScriptTestScript : Orc.Script
 
 	public override void OnAttach()
 	{
-		m_rectangle = new Rectangle(new Vector2f(150f, 150f), new Vector2f(100f, 100f), Color.Green);
+		// Everything is placed to the right of the navigation menu.
+		// BorderThickness and InnerRadius are fractions of the shape, not pixels.
+		m_rectangle = new Rectangle(new Vector2f(370f, 250f), new Vector2f(100f, 100f), Color.Green);
+		m_rectangle.Origin = m_rectangle.GlobalRect.Size / 2f;
 		m_rectangle.BorderColor = Color.White;
-		m_rectangle.BorderThickness = 3f;
+		m_rectangle.BorderThickness = 0.03f;
 
-		m_circle = new Circle(new Vector2f(350f, 250f), 60f, Color.Red);
+		m_circle = new Circle(new Vector2f(520f, 250f), 60f, Color.Red);
+		m_circle.Origin = m_circle.GlobalRect.Size / 2f;
 		m_circle.BorderColor = Color.Yellow;
-		m_circle.BorderThickness = 4f;
-		m_circle.InnerRadius = 20f;
+		m_circle.BorderThickness = 0.07f;
+		m_circle.InnerRadius = 0.33f;
 
 		Texture texture = Context.TextureResources.GetResource("soldier_texture");
-		m_sprite = new Sprite(texture, new Vector2f(500f, 200f));
+		m_sprite = new Sprite(texture, new Vector2f(690f, 250f));
+		m_sprite.ApplyScale(0.5f);
+		m_sprite.Origin = m_sprite.GlobalRect.Size / 2f;
 
 		Font font = Context.FontResources.GetResource("arial_font");
 		m_text = new Text(font, "OrcEngine C# Scripting Showcase");
 		m_text.Color = Color.Yellow;
-		m_text.Position = new Vector2f(100f, 450f);
+		m_text.ApplyScale(0.25f);
+		m_text.Position = new Vector2f(300f, 60f);
 
 		m_sfxBus = Context.Audio.GetBus("bus:/SFX");
 	}
@@ -55,11 +65,11 @@ public class ScriptTestScript : Orc.Script
 		}
 		if (Context.Input.IsKeyPressed(Key.Q))
 		{
-			Context.Camera.Rotate(-45f * deltaTime);
+			Context.Camera.Rotate(-CAMERA_ROTATION_SPEED * deltaTime);
 		}
 		if (Context.Input.IsKeyPressed(Key.E))
 		{
-			Context.Camera.Rotate(45f * deltaTime);
+			Context.Camera.Rotate(CAMERA_ROTATION_SPEED * deltaTime);
 		}
 
 		// Mouse camera controls
@@ -71,7 +81,8 @@ public class ScriptTestScript : Orc.Script
 		Vector2f scrollDelta = Context.Input.MouseScrollDelta;
 		if (scrollDelta.Y != 0f)
 		{
-			Context.Camera.ApplyZoom(1.0f + scrollDelta.Y * 0.1f);
+			// A zoom of zero or less would collapse or flip the picture
+			Context.Camera.Zoom = MathF.Max(MIN_CAMERA_ZOOM, Context.Camera.Zoom + scrollDelta.Y * 0.1f);
 		}
 
 		// Audio playback on key press
@@ -147,7 +158,7 @@ public class ScriptTestScript : Orc.Script
 			Context.Renderer.Draw(m_text);
 		}
 
-		Context.Renderer.DrawLine(new Vector2f(100f, 100f), new Vector2f(700f, 500f), Color.Cyan, 3f);
+		Context.Renderer.DrawLine(new Vector2f(300f, 400f), new Vector2f(760f, 540f), Color.Cyan, 3f);
 	}
 
 	public override void OnDestroy()

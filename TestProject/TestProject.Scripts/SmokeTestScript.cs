@@ -36,8 +36,8 @@ public class SmokeTestScript : Orc.Script
 		float originalRot = Context.Camera.Rotation;
 
 		Context.Camera.Move(new Vector2f(5f, 5f));
-		Context.Camera.Rotate(10f);
-		Context.Camera.ApplyZoom(1.1f);
+		Context.Camera.Rotate(0.1f);
+		Context.Camera.ApplyZoom(0.1f);
 
 		Context.Camera.Position = originalPos;
 		Context.Camera.Rotation = originalRot;
@@ -47,7 +47,7 @@ public class SmokeTestScript : Orc.Script
 		using (var rect = new Rectangle(new Vector2f(10f, 10f), new Vector2f(30f, 30f), Color.Red))
 		{
 			rect.BorderColor = Color.Yellow;
-			rect.BorderThickness = 2f;
+			rect.BorderThickness = 0.07f;
 			rect.Move(2f, 2f);
 			rect.Rotate(5f);
 			rect.ApplyScale(1.05f);
@@ -58,8 +58,8 @@ public class SmokeTestScript : Orc.Script
 		using (var circle = new Circle(new Vector2f(50f, 50f), 15f, Color.Blue))
 		{
 			circle.BorderColor = Color.Green;
-			circle.BorderThickness = 1.5f;
-			circle.InnerRadius = 5f;
+			circle.BorderThickness = 0.1f;
+			circle.InnerRadius = 0.33f;
 			circle.Move(1f, 1f);
 			circle.Rotate(2f);
 			Context.Renderer.Draw(circle);
@@ -75,7 +75,7 @@ public class SmokeTestScript : Orc.Script
 		}
 
 		Font font = Context.FontResources.GetResource("arial_font");
-		using (var text = new Text(font, "Smokeasd Tesasdaasdasdsdt"))
+		using (var text = new Text(font, "Smoke test"))
 		{
 			text.Color = Color.Green;
 			text.Position = new Vector2f(10f, 70f);
