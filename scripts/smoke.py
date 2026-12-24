@@ -21,6 +21,7 @@ TIMEOUT_SECONDS = 30
 EXPECTED = (
     "Scripting: managed runtime initialized",
     "SmokeTestScript: lifecycle OK",
+    "Type: Shaders\n\tManifest: assets/shaders.xml\n\tLoaded: 1",
     "Smoke test: every layer opened 2 times",
     "Requested switch to already active game layer 'LayerSwitchC'.",
     "Smoke test: layer switches in order",

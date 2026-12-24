@@ -20,6 +20,7 @@ struct LayerContext
 	Audio& audio;
 	GameLayerManager& gameLayerManager;
 	FontResources& fontResources;
+	ShaderResources& shaderResources;
 	TextureResources& textureResources;
 	AnimationResources& animationResources;
 	Input& input;

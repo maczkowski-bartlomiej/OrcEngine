@@ -7,5 +7,5 @@
 | 03 | Build against the newest .NET 10 host pack | done | 1 |
 | 04 | Shaders in the engine and orc_deploy on every build | done | 1 |
 | 05 | FindFMOD, presets, link visibility and README requirements | done | 1 |
-| 06 | Config cleanup and shader Manifest for games | todo | 0 |
+| 06 | Config cleanup and shader Manifest for games | done | 2 |
 | 07 | A game includes the engine as a subfolder | todo | 0 |

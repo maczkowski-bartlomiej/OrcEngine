@@ -11,7 +11,7 @@ How the parts of OrcEngine fit together: what starts what, who owns what, and wh
 - `GameLayer` (`OrcEngine/include/Orc/Engine/GameLayer.hpp`): one screen of a game; owns its camera and its scripts
 - `GameLayerManager` (`OrcEngine/source/Orc/Engine/GameLayerManager.cpp`): the layers by name; one is active
 - `Renderer` (`OrcEngine/include/Orc/Graphics/Renderer.hpp`): one dynamic quad batch for all 2D drawing
-- `Resources` (`OrcEngine/include/Orc/Engine/ResourceHolder.hpp`): fonts, textures and animations, loaded from XML manifests
+- `Resources` (`OrcEngine/include/Orc/Engine/ResourceHolder.hpp`): fonts, shaders, textures and animations, loaded from XML manifests
 - `Scripting` (`OrcEngine/include/Orc/Script/Scripting.hpp`): hosts .NET and creates scripts
 - Tests: `scripts/smoke.py`, which runs `TestProject/source/Menu.cpp` with `TestProject/TestProject.Scripts/SmokeTestScript.cs`
 

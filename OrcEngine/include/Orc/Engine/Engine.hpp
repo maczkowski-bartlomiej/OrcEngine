@@ -31,7 +31,6 @@ public:
 	void run();
 
 	LayerContext& getLayerContext();
-	const LayerContext& getLayerContext() const;
 
 private:
 	void onEvent(Event event);
@@ -50,6 +49,7 @@ private:
 	UniquePtr<Scripting> m_scripting;
 
 	FontResources m_fontResources;
+	ShaderResources m_shaderResources;
 	TextureResources m_textureResources;
 	AnimationResources m_animationResources;
 };
