@@ -28,7 +28,7 @@ In `OrcEngine/source/Orc/Engine/Engine.cpp`:
 
 Picture capture (`OrcEngine/source/Orc/Graphics/PictureCapture.cpp`):
 - `request` captures the next frame that is drawn, the current one from `onUpdate`. The callback runs in `end`. A second request before that is fatal; a minimized window makes it wait.
-- `begin` clears again, because the frame's clear was on the window. Without a request, no framebuffer object exists.
+- `begin` clears again, because the frame's clear was on the window. Without a request, no framebuffer object exists. Accepted: `setClearColor` in `onUpdate` already colors a captured frame, but an uncaptured one only from the next frame.
 - The picture is read from a `Framebuffer`, never from the window: OpenGL does not guarantee the pixels of a hidden window.
 - No ImGui, because its windows show live values. RGB only, because blending also writes alpha.
 - The captured frame is copied to the window, so that a visible window does not flicker.
