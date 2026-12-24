@@ -11,6 +11,7 @@ Reviews check a change against these rules. A deliberate exception found in a re
 - **`Core` is the lowest layer:** `Events`, `Input`, `Graphics`, `Audio` and `Script` headers include `Core`, never `Engine`. Only `Engine` knows all subsystems. The one exception is `Scripting.cpp`, which needs `LayerContext` and `ResourceHolder` to fill the script context.
 - **No singletons:** a layer gets the subsystems through the `LayerContext&` in its constructor.
 - **C# reaches the engine only through the function tables** in `ScriptInterop.hpp`. A change there is made on both sides in the same commit, with the size checks updated.
+- **Settings structs stay nested in their subsystem on purpose:** `Audio::AudioSettings` and `Window::VideoSettings`. `Config.hpp` therefore includes both subsystem headers, but so do `Engine.hpp` and `Orc.hpp`; headers of their own would save nothing and rename types that games use.
 - **Small duplication over abstraction:** two short copies that agree are fine. Share the code when the copies must change together and forgetting one would be a bug.
 
 # Tests
