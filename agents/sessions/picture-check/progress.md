@@ -7,3 +7,4 @@
 | 03 | Capture a frame and save the six pictures | done | 1 |
 | 04 | Compare and approve pictures | done | 1 |
 | 05 | Fail the Smoke Test when a picture differs | done | 1 |
+| 06 | Card Keeper | done | 1 |

@@ -16,7 +16,8 @@ One card per module or concept, at most 4096 bytes. Read this index, then only t
 | [audio](audio.md) | FMOD banks, playing events, buses | `OrcEngine/source/Orc/Audio/` |
 | [core](core.md) | Logging, fail-fast, clock, random, math aliases, headers | `OrcEngine/include/Orc/Core/`, `OrcEngine/source/Orc/Core/` |
 | [test-project](test-project.md) | Demo layers, adding one, names it depends on, running it | `TestProject/` |
-| [smoke-test](smoke-test.md) | The automated run of the demo: tour, script and layer switch checks, pass rules | `scripts/smoke.py`, `scripts/pictures.py`, `TestProject/`, `TestProject/reference/` |
+| [smoke-test](smoke-test.md) | The automated run of the demo: tour, script and layer switch checks, pass rules | `scripts/smoke.py`, `scripts/demo.py`, `TestProject/` |
+| [reference-pictures](reference-pictures.md) | The pictures of the smoke run: which layers, comparison, limits, approval | `scripts/pictures.py`, `TestProject/reference/` |
 | [build](build.md) | Presets, dependencies, C# build, copy steps | `CMakeLists.txt`, `CMakePresets.json`, `cmake/`, `vcpkg.json` |
 
 ## Card shape
