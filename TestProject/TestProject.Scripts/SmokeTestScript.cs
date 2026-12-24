@@ -5,10 +5,21 @@ namespace TestProject.Scripts;
 
 public class SmokeTestScript : Orc.Script
 {
+	// Equals FRAMES_PER_LAYER in TestProject/source/DemoUtilities.cpp
+	private const int FRAMES_PER_VISIT = 5;
+
 	private bool m_loggedLifecycle;
+	private bool m_isAttached;
+	private int m_updates;
+	private int m_renders;
 
 	public override void OnAttach()
 	{
+		Check(!m_isAttached, "OnAttach was called while the script is attached");
+		m_isAttached = true;
+		m_updates = 0;
+		m_renders = 0;
+
 		// ApplyZoom multiplies, like ApplyScale
 		Context.Camera.Zoom = 2f;
 		Context.Camera.ApplyZoom(1.5f);
@@ -36,8 +47,21 @@ public class SmokeTestScript : Orc.Script
 		}
 	}
 
+	public override void OnDetach()
+	{
+		Check(m_isAttached, "OnDetach was called while the script is detached");
+		m_isAttached = false;
+
+		// Menu requests the next layer in its last onUpdate; that frame is still finished
+		Check(m_updates == FRAMES_PER_VISIT && m_renders == FRAMES_PER_VISIT,
+			$"a visit to Menu had {m_updates} updates and {m_renders} renders, not {FRAMES_PER_VISIT}");
+	}
+
 	public override void OnUpdate(float deltaTime)
 	{
+		Check(m_isAttached, "OnUpdate was called while the script is detached");
+		++m_updates;
+
 		// Query keyboard and mouse state without needing input
 		_ = Context.Input.IsKeyPressed(Key.Space);
 		_ = Context.Input.WasKeyJustPressed(Key.Enter);
@@ -60,6 +84,9 @@ public class SmokeTestScript : Orc.Script
 
 	public override void OnRender()
 	{
+		Check(m_isAttached, "OnRender was called while the script is detached");
+		++m_renders;
+
 		// Mutate and restore Context.Camera
 		Vector2f originalPos = Context.Camera.Position;
 		float originalZoom = Context.Camera.Zoom;

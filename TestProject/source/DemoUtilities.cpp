@@ -26,7 +26,7 @@ void advanceSmokeTest(orc::LayerContext& layerContext)
 	const size_t visit = frame / FRAMES_PER_LAYER - 1;
 	if (visit < ROUNDS * LAYER_NAMES.size())
 	{
-		layerContext.gameLayerManager.setActiveLayer(LAYER_NAMES[visit % LAYER_NAMES.size()]);
+		layerContext.gameLayerManager.requestActiveLayer(LAYER_NAMES[visit % LAYER_NAMES.size()]);
 	}
 	else
 	{
@@ -50,7 +50,7 @@ void renderNavigationMenu(orc::GameLayerManager& gameLayerManager)
 		{
 			if (ImGui::Button(name, {200, 50}))
 			{
-				gameLayerManager.setActiveLayer(name);
+				gameLayerManager.requestActiveLayer(name);
 			}
 		}
 	}
@@ -85,11 +85,11 @@ void handleLayerNavigation(orc::LayerContext& layerContext, std::string_view pre
 	}
 	else if (layerContext.input.wasKeyJustPressed(orc::Keyboard::Key::Left))
 	{
-		layerContext.gameLayerManager.setActiveLayer(prevLayer);
+		layerContext.gameLayerManager.requestActiveLayer(prevLayer);
 	}
 	else if (layerContext.input.wasKeyJustPressed(orc::Keyboard::Key::Right))
 	{
-		layerContext.gameLayerManager.setActiveLayer(nextLayer);
+		layerContext.gameLayerManager.requestActiveLayer(nextLayer);
 	}
 }
 

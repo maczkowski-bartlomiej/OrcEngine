@@ -13,7 +13,8 @@ namespace orc {
 class GameLayerManager
 {
 public:
-	void setActiveLayer(std::string_view name);
+	// The switch happens at the start of the next frame; until then getActiveLayer returns the old layer.
+	void requestActiveLayer(std::string_view name);
 	void addLayer(std::string_view name, Ref<GameLayer> gameLayer);
 
 	const Ref<GameLayer>& getActiveLayer() const;
@@ -21,9 +22,11 @@ public:
 private:
 	friend class Engine;
 
+	void applyRequestedLayer();
 	void clear();
 
 	Ref<GameLayer> m_activeLayer;
+	std::string m_requestedLayer; // Empty: nothing is requested
 	std::unordered_map<std::string, Ref<GameLayer>, StringViewHash, std::equal_to<>> m_layers;
 };
 

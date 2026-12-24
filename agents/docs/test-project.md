@@ -36,6 +36,7 @@ Running:
 
 Smoke test:
 - `Menu` attaches `SmokeTestScript` only in a smoke run; every frame it calls input, bus, camera and drawing bindings. Its `OnAttach` checks values with `Check`, which aborts the run.
+- `SmokeTestScript` also checks that it is called only while attached, and that each visit to `Menu` has 5 updates and renders (the same number as `FRAMES_PER_LAYER` in `TestProject/source/DemoUtilities.cpp`).
 - With `ORC_SMOKE_TEST` set, `handleLayerNavigation` opens every layer twice for a few frames each, ignores Left/Right and then closes the window. So every layer must call it in `onUpdate`, or the tour stops there (`TestProject/source/DemoUtilities.cpp`).
 - Pass: exit code 0, no ERROR or FATAL line, and the log has the lines in `EXPECTED` (`scripts/smoke.py`). What a layer draws is not checked.
 - `scripts/smoke.py` runs it and checks this. It is the `[[test]]` step in `agents/workflow.toml`, so `ai.py verify` includes it.

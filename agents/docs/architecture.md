@@ -20,7 +20,7 @@ How the parts of OrcEngine fit together: what starts what, who owns what, and wh
 - **Entry:** `main` is in the engine (`OrcEngine/source/Orc/Engine/EntryPoint.cpp`). A game supplies `getEngineConfig` and `onEngineStart`, as `TestProject/source/main.cpp` does.
 - **Layers of code:** `Core` is the lowest. `Events`, `Input`, `Graphics`, `Audio` and `Script` build on it, and `Engine` on all of them. Only `OrcEngine/source/Orc/Script/Scripting.cpp` includes `Engine` headers from below.
 - **Start** (`OrcEngine/source/Orc/Engine/Engine.cpp`): logger, scripting, layer manager, input, window, renderer, GUI, audio, resources, `LayerContext`.
-- **Frame** (same file): clear, update the active layer and then its scripts, render the layer and then its scripts, GUI, audio, window. A resize sets the viewport and the camera of the active layer; another layer gets the size when it becomes active.
+- **Frame** (same file): the requested layer switch, clear, update the active layer and then its scripts, render the layer and then its scripts, GUI, audio, window. A resize sets the viewport and the camera of the active layer; another layer gets the size when it becomes active.
 - **C++ to C#:** the engine is a static library, so there is no P/Invoke. `Scripting` loads `OrcEngine.Scripting.dll` through `hostfxr` and swaps two tables of function pointers with it (`OrcEngine/source/Orc/Script/ScriptInterop.hpp`, `OrcEngine.Scripting/Internal/ScriptRuntime.cs`). The game's script assembly is loaded into the same load context.
 - **Data:** nothing is stored. Input data is `TestProject/assets` and `TestProject/shaders`, which `CMakeLists.txt` copies next to the program; the only output is the log.
 

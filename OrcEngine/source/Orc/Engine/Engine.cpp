@@ -106,11 +106,14 @@ void Engine::run()
 	m_running = true;
 	while (m_running)
 	{
+		// Before the clock, so the time of onAttach counts into the first onUpdate of the new layer
+		m_gameLayerManager->applyRequestedLayer();
+
 		float elapsed = clock.restart();
 
 		m_renderer->clear();
 
-		Ref<GameLayer> gameLayer = m_gameLayerManager->getActiveLayer();
+		const Ref<GameLayer>& gameLayer = m_gameLayerManager->getActiveLayer();
 		if (gameLayer)
 		{
 			gameLayer->onUpdate(elapsed);

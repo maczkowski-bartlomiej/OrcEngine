@@ -1,0 +1,14 @@
+Apply a layer switch at the start of the next frame
+
+setActiveLayer switched at once, so after a switch in onUpdate the
+scripts of the old layer still got OnUpdate and OnRender after OnDetach.
+
+requestActiveLayer replaces it: it only records the name, and
+Engine::run applies the last request at the start of the next frame,
+before the clock is read. A request made by a hook during the switch
+waits for the next frame, and one that is open at shutdown is dropped.
+
+SmokeTestScript now checks that it is called only while attached, and
+that every visit to Menu has 5 updates and 5 renders.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
