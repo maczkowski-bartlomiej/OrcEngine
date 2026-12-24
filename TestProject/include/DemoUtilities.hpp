@@ -9,6 +9,12 @@ namespace demo {
 // True when scripts/smoke.py started the demo.
 bool isSmokeTest();
 
+// True when scripts/demo.py started the demo: the window stays hidden and a crash opens no dialog.
+bool isHiddenRun();
+
+// Sends the messages of the C++ runtime to stderr instead of a dialog that waits for a click.
+void disableCrashDialogs();
+
 void renderNavigationMenu(orc::GameLayerManager& gameLayerManager);
 
 void drawGrid(orc::Renderer& renderer);

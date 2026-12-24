@@ -12,6 +12,7 @@ The automated run of the demo, started with `ORC_SMOKE_TEST` set: it opens every
 ## Relationships
 
 - `scripts/smoke.py` runs the demo and checks the result. It is the `[[test]]` step in `agents/workflow.toml`, so `ai.py verify` includes it.
+- `scripts/demo.py` starts the demo for `scripts/smoke.py` and for picture scripts. It sets `ORC_HIDDEN_RUN`: the demo then keeps its window hidden and sends C++ runtime messages to stderr (`TestProject/source/main.cpp`). The dialogs of Windows itself are turned off in the script, because the demo inherits that mode. A demo started by hand has its window and dialogs.
 - The rules that `LayerSwitchCheck` checks are in [layers](layers.md).
 
 ## Rules

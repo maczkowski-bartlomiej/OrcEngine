@@ -5,6 +5,10 @@
 #include <array>
 #include <cstdlib>
 
+#ifdef _MSC_VER
+#include <crtdbg.h>
+#endif
+
 #include <imgui.h>
 
 namespace demo {
@@ -38,11 +42,32 @@ void advanceSmokeTest(orc::LayerContext& layerContext)
 	}
 }
 
+bool isVariableSet(const char* name)
+{
+	return std::getenv(name) != nullptr;
+}
+
 }
 
 bool isSmokeTest()
 {
-	return std::getenv("ORC_SMOKE_TEST") != nullptr;
+	return isVariableSet("ORC_SMOKE_TEST");
+}
+
+bool isHiddenRun()
+{
+	return isVariableSet("ORC_HIDDEN_RUN");
+}
+
+void disableCrashDialogs()
+{
+#ifdef _MSC_VER
+	_set_abort_behavior(0, _WRITE_ABORT_MSG);
+	_CrtSetReportMode(_CRT_ERROR, _CRTDBG_MODE_FILE);
+	_CrtSetReportFile(_CRT_ERROR, _CRTDBG_FILE_STDERR);
+	_CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
+	_CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
+#endif
 }
 
 void renderNavigationMenu(orc::GameLayerManager& gameLayerManager)

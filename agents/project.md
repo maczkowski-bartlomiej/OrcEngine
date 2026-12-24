@@ -45,6 +45,7 @@ None.
 
 ## While the app runs
 
+- An agent never starts `TestProject.exe` directly: its window and crash dialogs disturb the human. A script starts it with `start` from `scripts/demo.py`, and calls `show_off_screen` from there before it takes pictures.
 - A running `TestProject.exe` locks its files in `build/<preset>`, so a build fails until it is closed.
 - The log is `build/<preset>/logs/TestProject.log`; each start replaces it.
 - The demo uses no ports. It loads `assets/` and `shaders/` relative to the folder it is started in, which must be `build/<preset>`.

@@ -84,7 +84,7 @@ name = "engine"
 run = "uv run --no-project scripts/build.py"
 errors = '\berror\b|CMake Error|Could NOT find|^FAILED:'
 
-[[test]]                              # opens the demo's window for a few seconds; it is the only automated test
+[[test]]                              # runs the demo for a few seconds with its window hidden; it is the only automated test
 name = "demo"
 run = "uv run --no-project scripts/smoke.py"
 errors = '^error: |\[(ERROR|FATAL)\]'
