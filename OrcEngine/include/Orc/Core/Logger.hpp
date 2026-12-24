@@ -22,9 +22,7 @@ public:
 
 	static void init(const FilePath& logPath);
 	static void deinit();
-	static void flush();
 
-	static void logImpl(Level level, std::source_location sourceLocation, fmt::string_view format, fmt::format_args args);
 	static void log(Level level, const char* file, int32_t line, const char* function, std::string_view message);
 
 	template <typename... Arguments>
@@ -32,6 +30,9 @@ public:
 	{
 		logImpl(level, sourceLocation, message.get(), fmt::make_format_args(arguments...));
 	}
+
+private:
+	static void logImpl(Level level, std::source_location sourceLocation, fmt::string_view format, fmt::format_args args);
 };
 
 }

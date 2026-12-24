@@ -27,11 +27,12 @@ Fail-fast and logging:
 - Before `init` and after `deinit`, every message goes to stderr and not to the log file, so logging in `getEngineConfig` is safe. A failing `init` is fatal and reports there too (`OrcEngine/source/Orc/Core/Logger.cpp`).
 - Keep spdlog in the `.cpp`. A message must be a compile-time fmt string (pass runtime text as `"{}"`); types need an fmt formatter visible at the call. There is no `ORC_LOG_ERROR` macro (`OrcEngine/include/Orc/Core/Logger.hpp`).
 - The log file is truncated at `init` and parent folders are created (`OrcEngine/source/Orc/Core/Logger.cpp`). The path is relative to the working directory; default "log.txt" (`OrcEngine/include/Orc/Engine/Config.hpp`).
+- A log that cannot be written does not end the game: spdlog prints the failure to stderr. Set no own error handler: one that logs would call itself (`OrcEngine/source/Orc/Core/Logger.cpp`).
 - Sinks are thread-safe, but `init` and `deinit` are not (`OrcEngine/source/Orc/Core/Logger.cpp`).
 
 Values:
 
-- `Random` is not thread-safe. Seeded from `std::random_device` at static init, so do not call it from another static initializer. Int ranges include both ends, real ranges exclude `max`; `min > max` is undefined. No engine or demo code calls it (`OrcEngine/source/Orc/Core/Random.cpp`).
+- `Random` is not thread-safe. Seeded from `std::random_device` on the first call, so a static initializer may use it. Int ranges include both ends, real ranges exclude `max`; `min > max` is undefined. No engine or demo code calls it (`OrcEngine/source/Orc/Core/Random.cpp`).
 - `Clock` uses `steady_clock` and starts on construction. `elapsed`/`restart` give float seconds, `elapsedMs` whole milliseconds (truncated); `reset` returns nothing (`OrcEngine/include/Orc/Core/Clock.hpp`).
 - `Rect::intersects` is strict (touching is not intersecting) and assumes non-negative sizes; converting `Rect` types truncates (`OrcEngine/include/Orc/Core/Rect.hpp`).
 - `Matrix` is 3x3 (2D transforms), `Matrix4` is 4x4. `GLM_FORCE_CTOR_INIT` makes vectors zero and matrices identity only if `Types.hpp` comes before any other GLM include; never include GLM first (`OrcEngine/include/Orc/Core/Types.hpp`).

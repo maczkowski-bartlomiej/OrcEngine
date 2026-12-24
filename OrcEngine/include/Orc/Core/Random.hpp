@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cstdint>
-#include <random>
 
 namespace orc {
 
@@ -19,13 +18,6 @@ public:
 
 	static double nextDouble();
 	static double nextDouble(double min, double max);
-
-private:
-	static uint32_t m_seed;
-	static std::mt19937 m_engine;
-	static std::uniform_int_distribution<> m_distributionInt;
-	static std::uniform_real_distribution<float> m_distributionFloat;
-	static std::uniform_real_distribution<> m_distributionDouble;
 };
 
 }
