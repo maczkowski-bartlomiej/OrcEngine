@@ -26,6 +26,7 @@ public:
 		uint32_t height = 600;
 
 		bool vsync = true;
+		bool visible = true;
 
 		EventCallback eventCallback = nullptr;
 	};

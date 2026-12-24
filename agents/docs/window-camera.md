@@ -21,7 +21,7 @@ The one GLFW window and GL context, the 2D `Camera`, and the Dear ImGui backend.
 Window (`OrcEngine/source/Orc/Graphics/Window.cpp`):
 - One `Window` only: it runs `glfwInit`/`glfwTerminate` itself, so destroying a second one kills the first. A second would also take over the current context.
 - Any GLFW error after init is fatal.
-- No profile, fullscreen, MSAA or resizable hints. Size is set at creation and has no setter; only title and vsync change later (`OrcEngine/include/Orc/Graphics/Window.hpp`).
+- No profile, fullscreen, MSAA or resizable hints. Size and `visible` are set at creation and have no setter; only title and vsync change later (`OrcEngine/include/Orc/Graphics/Window.hpp`).
 - Window size (screen coordinates, as the mouse position) feeds camera and ImGui; framebuffer size feeds the viewport. Window size starts as the requested one and is read back only on resize.
 - Minimized gives size 0 with no guard: the camera projection divides by zero until restore (`OrcEngine/source/Orc/Graphics/Camera.cpp`).
 - `close()` and the close button only send `WindowClosed`; nothing reads `glfwWindowShouldClose`. `setEventCallback` replaces `VideoSettings::eventCallback`, and `Engine` takes it.

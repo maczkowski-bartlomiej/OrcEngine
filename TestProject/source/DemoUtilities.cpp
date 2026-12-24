@@ -6,6 +6,10 @@
 #include <array>
 #include <cstdlib>
 
+#ifdef _MSC_VER
+#include <crtdbg.h>
+#endif
+
 #include <imgui.h>
 
 namespace demo {
@@ -39,6 +43,11 @@ void advanceSmokeTest(orc::LayerContext& layerContext)
 		ORC_LOG_INFO("Smoke test: every layer opened {} times", ROUNDS);
 		layerContext.gameLayerManager.requestActiveLayer(LayerSwitchCheck::NAMES.front());
 	}
+}
+
+bool isVariableSet(const char* name)
+{
+	return std::getenv(name) != nullptr;
 }
 
 }
