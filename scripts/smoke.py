@@ -16,6 +16,8 @@ EXPECTED = (
     "Scripting: managed runtime initialized",
     "SmokeTestScript: lifecycle OK",
     "Smoke test: every layer opened 2 times",
+    "Requested switch to already active game layer 'LayerSwitchC'.",
+    "Smoke test: layer switches in order",
     "Scripting: shutdown verified",
 )
 

@@ -7,6 +7,7 @@
 #include "CameraTest.hpp"
 #include "CirclesTest.hpp"
 #include "InputTest.hpp"
+#include "LayerSwitchCheck.hpp"
 #include "RectanglesTest.hpp"
 #include "ScriptTest.hpp"
 #include "SpritesTest.hpp"
@@ -17,6 +18,11 @@ Menu::Menu(orc::LayerContext& layerContext)
 	if (demo::isSmokeTest())
 	{
 		addScript("TestProject.Scripts.SmokeTestScript");
+
+		for (const char* name : {"LayerSwitchA", "LayerSwitchB", "LayerSwitchC"})
+		{
+			m_layerContext.gameLayerManager.addLayer(name, orc::createRef<LayerSwitchCheck>(m_layerContext, name));
+		}
 	}
 
 	m_layerContext.gameLayerManager.addLayer("AnimationTest", orc::createRef<AnimationTest>(m_layerContext));

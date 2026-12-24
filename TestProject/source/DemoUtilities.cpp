@@ -11,7 +11,8 @@ namespace {
 
 constexpr std::array<const char*, 9> LAYER_NAMES = {"AnimationTest", "AudioTest", "CameraTest", "CirclesTest", "Menu", "InputTest", "RectanglesTest", "SpritesTest", "ScriptTest"};
 
-// Opens every layer in turn, twice, and then closes the window. Leaks often show only on the second visit.
+// Opens every layer in turn, twice, and then requests LayerSwitchA. Leaks often show only on the second visit.
+// LayerSwitchCheck closes the window at the end of its steps.
 void advanceSmokeTest(orc::LayerContext& layerContext)
 {
 	constexpr size_t FRAMES_PER_LAYER = 5;
@@ -31,7 +32,7 @@ void advanceSmokeTest(orc::LayerContext& layerContext)
 	else
 	{
 		ORC_LOG_INFO("Smoke test: every layer opened {} times", ROUNDS);
-		layerContext.window.close();
+		layerContext.gameLayerManager.requestActiveLayer("LayerSwitchA");
 	}
 }
 
