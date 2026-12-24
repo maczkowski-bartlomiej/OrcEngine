@@ -6,7 +6,7 @@
 # Always: the FMOD libraries, nethost.dll (Windows), the engine's shaders in shaders/ and the
 # C# SDK (OrcEngine.Scripting).
 # SCRIPTS: the C# project of the game. It must reference OrcEngine.Scripting.csproj, because the
-# SDK is then built only as its project reference.
+# SDK is then built only as its project reference; without the reference the build fails.
 # ASSETS: a folder that is deployed as assets/, whatever its own name is.
 #
 # assets/ and shaders/ are made equal to their source: any other file in them is deleted.
@@ -32,12 +32,24 @@ function(orc_deploy target)
     set(deploy_dir "$<TARGET_FILE_DIR:${target}>")
     set(mirror_script "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/OrcMirrorDirectory.cmake")
 
+    set(remove_old_sdk)
+    set(check_sdk)
     if(arg_SCRIPTS)
         set(csharp_project "${arg_SCRIPTS}")
         cmake_path(ABSOLUTE_PATH csharp_project NORMALIZE)
         if(NOT EXISTS "${csharp_project}" OR IS_DIRECTORY "${csharp_project}")
             message(FATAL_ERROR "orc_deploy(${target}): SCRIPTS is not a file: ${csharp_project}")
         endif()
+        # An SDK left by an earlier build would hide a missing reference.
+        set(remove_old_sdk
+            COMMAND "${CMAKE_COMMAND}" -E rm -f
+                "${deploy_dir}/OrcEngine.Scripting.dll" "${deploy_dir}/OrcEngine.Scripting.runtimeconfig.json"
+        )
+        set(check_sdk
+            COMMAND "${CMAKE_COMMAND}"
+                "-DDEPLOY_DIR=${deploy_dir}" "-DPROJECT=${csharp_project}"
+                -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/OrcCheckScriptingSdk.cmake"
+        )
     else()
         set(csharp_project "${engine_dir}/OrcEngine.Scripting/OrcEngine.Scripting.csproj")
     endif()
@@ -81,9 +93,11 @@ function(orc_deploy target)
         COMMAND "${CMAKE_COMMAND}"
             "-DSOURCE=${engine_dir}/OrcEngine/shaders" "-DDESTINATION=${deploy_dir}/shaders" -P "${mirror_script}"
         ${mirror_assets}
+        ${remove_old_sdk}
         COMMAND "${DOTNET_EXECUTABLE}" build "${csharp_project}"
             -c "$<IF:$<CONFIG:Debug>,Debug,Release>"
             -o "${deploy_dir}"
+        ${check_sdk}
         COMMENT "Deploying the runtime files of ${target}"
         VERBATIM
     )

@@ -31,7 +31,10 @@ set(_ORC_HOST_PACKS "${_ORC_DOTNET_HOME}/packs/Microsoft.NETCore.App.Host.${_ORC
 
 # The C# projects target .NET 10: take the highest 10.x pack, never another major version.
 file(GLOB _ORC_HOST_VERSIONS RELATIVE "${_ORC_HOST_PACKS}" "${_ORC_HOST_PACKS}/[0-9]*")
+# The natural sort puts 10.0.0-rc.2 above 10.0.0. A "~" sorts after the "-", so releases carry one meanwhile.
+list(TRANSFORM _ORC_HOST_VERSIONS REPLACE "^([^-]+)$" "\\1~")
 list(SORT _ORC_HOST_VERSIONS COMPARE NATURAL ORDER DESCENDING)
+list(TRANSFORM _ORC_HOST_VERSIONS REPLACE "~$" "")
 set(_ORC_HOST_VERSIONS_10 ${_ORC_HOST_VERSIONS})
 list(FILTER _ORC_HOST_VERSIONS_10 INCLUDE REGEX "^10\\.")
 

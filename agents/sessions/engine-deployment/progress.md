@@ -9,3 +9,4 @@
 | 05 | FindFMOD, presets, link visibility and README requirements | done | 1 |
 | 06 | Config cleanup and shader Manifest for games | done | 2 |
 | 07 | A game includes the engine as a subfolder | done | 1 |
+| 08 | Review fixes | done | 1 |

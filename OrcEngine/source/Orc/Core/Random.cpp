@@ -11,7 +11,7 @@ namespace {
 struct RandomState
 {
 	uint32_t seed = std::random_device{}();
-	std::mt19937 engine{seed};
+	std::mt19937 engine = std::mt19937(seed);
 };
 
 // Created on the first call, so that a static initializer in another file can use Random

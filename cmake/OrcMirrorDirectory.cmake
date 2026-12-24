@@ -33,5 +33,11 @@ foreach(path IN LISTS deployed_paths)
     endif()
 endforeach()
 
-# Skips the files that have the same timestamp.
 file(COPY "${SOURCE}/" DESTINATION "${DESTINATION}")
+
+# file(COPY) skips a changed file whose timestamp differs by less than a second, so compare contents.
+foreach(path IN LISTS source_paths)
+    if(NOT IS_DIRECTORY "${SOURCE}/${path}")
+        file(COPY_FILE "${SOURCE}/${path}" "${DESTINATION}/${path}" ONLY_IF_DIFFERENT)
+    endif()
+endforeach()

@@ -9,6 +9,7 @@ CMake builds the static library `OrcEngine`, the demo `TestProject` and its C# a
 - `CMakeLists.txt`: targets, dependencies.
 - `cmake/OrcDeploy.cmake`: `orc_deploy(<target> [SCRIPTS <csproj>] [ASSETS <folder>])` puts the runtime files next to the executable.
 - `cmake/OrcMirrorDirectory.cmake`: makes one folder equal to another, for `orc_deploy`.
+- `cmake/OrcCheckScriptingSdk.cmake`: fails the build when the `SCRIPTS` project did not bring the C# SDK.
 - `cmake/OrcDotNet.cmake`: finds `dotnet` and the host pack; target `DotNet::Nethost` has the library, its runtime file and the hosting headers.
 - `CMakePresets.json`: `windows-`/`linux-` `debug`/`release`; Ninja, output in "build/<preset>/".
 - `cmake/FindFMOD.cmake`, `cmake/OrcWarnings.cmake`, `vcpkg.json` (pinned by `builtin-baseline`).
@@ -33,6 +34,6 @@ CMake builds the static library `OrcEngine`, the demo `TestProject` and its C# a
 - One `dotnet build` per deployed target, as Debug for config Debug, else Release. The `SCRIPTS` project must reference the SDK project, which is then built only through it. Two deployed targets in one build need `add_dependencies` between their `Deploy` targets: both build the SDK in the same "obj/" (`cmake/OrcDeploy.cmake`).
 - A game never saves its own files in "assets/" or "shaders/" next to the executable: each build makes them equal to their source. Its own shaders live under "assets/", because "shaders/" belongs to the engine.
 - Linux: FMOD is copied under its soname and found through RPATH "$ORIGIN" (`cmake/OrcDeploy.cmake`).
-- The engine builds against the highest 10.x host pack, never another major version, because the C# projects target .NET 10; no 10.x pack is fatal (`cmake/OrcDotNet.cmake`).
+- The engine builds against the highest 10.x host pack (a release is above its previews), never another major version, because the C# projects target .NET 10; no 10.x pack is fatal (`cmake/OrcDotNet.cmake`).
 - The vcpkg fallback without a preset and the search for .NET inside Rider and CLion stay on purpose: removing either loses a feature.
 - Never commit "vcpkg_installed/" or "cmake-build-debug/" (CLion): `.gitignore` does not list them.
