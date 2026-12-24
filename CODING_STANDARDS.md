@@ -107,7 +107,7 @@ Use domain terms strictly as defined in [`GLOSSARY.md`](GLOSSARY.md) and avoid l
   - `ORC_LOG_WARNING(message, ...)` — benign, non-fatal runtime notices where the engine remains in a valid state (e.g., requesting a switch to the already-active `GameLayer` or falling back on a non-ASCII character code in `Font`).
   - `ORC_LOG_FATAL(message, ...)` — unrecoverable critical errors (invoked via `ORC_FATAL` and `ORC_FATAL_CHECK`). Standalone `ORC_LOG_ERROR` is not used.
 - **Universal Fail-Fast Contract (`Orc/Core/Debug.hpp`)**: Whenever the engine enters an invalid state—across subsystem/SDK bootstrap, asset loading and manifest parsing, resource lookups, or API preconditions—log the fatal error and terminate immediately:
-  - Use `ORC_FATAL_CHECK(check, message, ...)` and `ORC_FATAL(message, ...)` across all subsystems. Both macros log via `ORC_LOG_FATAL`, invoke `ORC_DEBUGBREAK()` in Debug builds (`ORC_DEBUG_ASSERTS`), and call `std::abort()` in both Debug and Release builds.
+  - Use `ORC_FATAL_CHECK(check, message, ...)` and `ORC_FATAL(message, ...)` across all subsystems. Both macros log via `ORC_LOG_FATAL`, invoke `ORC_DEBUGBREAK()` in Debug builds (`ORC_DEBUG`), and call `std::abort()` in both Debug and Release builds.
   - Use `ORC_FMOD_CALL(call, message, ...)` (`Audio/AudioUtility.hpp`) and `ORC_FT_CALL(call, message, ...)` (`Graphics/Font.cpp`) for FMOD and FreeType SDK calls; both delegate directly to `ORC_FATAL_CHECK` and accept variadic format arguments natively without `fmt::format` boilerplate.
   - **Assume Valid State**: Never return `false` or `nullptr` to signal an error, never add defensive "half-initialized state" guards (such as `if (!m_system)`), and omit redundant post-call out-pointer checks when the SDK return code already guarantees validity.
 
@@ -125,9 +125,9 @@ Use domain terms strictly as defined in [`GLOSSARY.md`](GLOSSARY.md) and avoid l
 - **Braces**: Allman style (opening brace on a new line) is mandatory for classes, structs, enums, functions, and all control statements (`if`, `else`, `for`, `while`, and `do`, including single-statement bodies). `namespace` declarations and lambdas place opening braces on the same line (`namespace orc {`, `[]() {`). `switch` `case` labels do not use block braces unless required for variable scoping.
 - **Header Guards**: `#pragma once` at the top of every `.hpp` and `.inl` file.
 - **Precompiled Header**: `OrcPch.hpp` is automatically force-included by CMake (`target_precompile_headers`) across all engine translation units; do not manually `#include "OrcPch.hpp"` in `.cpp` files.
-- **Umbrella Header**: Expose new public engine headers in `OrcEngine/include/Orc/Orc.hpp`.
+- **Umbrella Header**: Expose new public engine headers in `OrcEngine/include/Orc/Orc.hpp`; one in `Core/` goes into `OrcEngine/include/Orc/Core/Core.hpp` instead.
 - **File Extensions**: `.hpp` for headers, `.cpp` for implementations, `.inl` for template/inline definitions.
-- **No Legacy Cruft**: Aggressively remove dead, obsolete, or unused methods, typedefs, and structs. Update `TestProject` in the same change when modifying engine APIs.
+- **No Legacy Cruft**: Aggressively remove dead, obsolete, or unused methods, typedefs, and structs. Update `TestProject` in the same change when modifying engine APIs. Exception: the set of vector aliases in `Types.hpp` is complete on purpose, for games; an unused one is not dead code.
 
 ---
 

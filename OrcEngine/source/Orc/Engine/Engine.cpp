@@ -13,6 +13,7 @@
 #include "Engine/GameLayer.hpp"
 #include "Engine/GameLayerManager.hpp"
 #include "Core/Logger.hpp"
+#include "Core/Platform.hpp"
 #include "Engine/ResourceHolder.hpp"
 #include "Events/Event.hpp"
 #include "Graphics/PictureCapture.hpp"

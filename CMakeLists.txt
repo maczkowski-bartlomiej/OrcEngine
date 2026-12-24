@@ -137,14 +137,11 @@ target_link_libraries(OrcEngine
         ${NETHOST_LIB}
 )
 
-# PUBLIC: Core/Platform.hpp (a public header) branches on these macros, so the engine
-# and every consumer must agree on them. Every non-Debug config counts as release.
+# PUBLIC: Core/Platform.hpp (a public header) branches on ORC_DEBUG, so the engine and
+# every consumer must agree on it. Every config without it counts as release.
 target_compile_definitions(OrcEngine
     PUBLIC
         $<$<CONFIG:Debug>:ORC_DEBUG>
-        $<$<NOT:$<CONFIG:Debug>>:ORC_RELEASE>
-        $<$<PLATFORM_ID:Windows>:ORC_PLATFORM_WINDOWS>
-        $<$<PLATFORM_ID:Linux>:ORC_PLATFORM_LINUX>
         FMT_USE_OPTIMIZE_PRAGMA=0
 )
 

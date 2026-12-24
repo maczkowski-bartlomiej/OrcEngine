@@ -40,5 +40,6 @@ Values:
 
 Build:
 
-- `ORC_DEBUG` for Debug, `ORC_RELEASE` for every other config, public so consumers agree. `ORC_DEBUG_ASSERTS` is defined and unused (`CMakeLists.txt`, `OrcEngine/include/Orc/Core/Platform.hpp`).
-- A new public header goes into `OrcEngine/include/Orc/Orc.hpp`, a Core one also into `OrcEngine/include/Orc/Core/Core.hpp`. CMake globs it (`CMakeLists.txt`).
+- `ORC_DEBUG` comes from CMake, for config Debug only, and is public so that a game agrees with the engine; its absence means release (`CMakeLists.txt`).
+- `OrcEngine/include/Orc/Core/Platform.hpp` alone detects the platform (`ORC_PLATFORM_*`); a file that uses its macros includes it.
+- A new public header goes into `OrcEngine/include/Orc/Orc.hpp`, a Core one into `OrcEngine/include/Orc/Core/Core.hpp` only. CMake globs it (`CMakeLists.txt`).

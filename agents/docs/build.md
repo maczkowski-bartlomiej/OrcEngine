@@ -23,7 +23,7 @@ CMake builds the static library `OrcEngine`, the demo `TestProject` and its C# a
 
 - A new dependency goes in `vcpkg.json`, then `find_package` and `target_link_libraries` (`CMakeLists.txt`). `PRIVATE` unless a public header includes it, so consumers do not depend on it.
 - `OrcEngine/include/Orc/Graphics/Gui.hpp` includes ImGui, which is linked `PRIVATE` (`CMakeLists.txt`): consumers find the header only because vcpkg puts all packages in one include folder.
-- `ORC_DEBUG` only for config Debug, else `ORC_RELEASE`; they and `ORC_PLATFORM_*` are `PUBLIC`, as is MSVC `/Zc:preprocessor` for `__VA_OPT__` (`CMakeLists.txt`).
+- CMake defines `ORC_DEBUG` for config Debug only; its absence means release. It is `PUBLIC` so that a game agrees with the engine, as is MSVC `/Zc:preprocessor` for `__VA_OPT__` (`CMakeLists.txt`). CMake sets no platform macro: `OrcEngine/include/Orc/Core/Platform.hpp` alone detects the platform.
 - C++ warnings (`/W4`, `-Wall -Wextra`) are not errors (`cmake/OrcWarnings.cmake`); C# warnings are (`OrcEngine.Scripting/OrcEngine.Scripting.csproj`).
 - `OrcEngine/include/Orc/OrcPch.hpp` is precompiled for the engine only (`CMakeLists.txt`).
 - Globs use `CONFIGURE_DEPENDS`: new `.cpp`, `.hpp`, `.inl` under the globbed folders are picked up by the next build (`CMakeLists.txt`).
