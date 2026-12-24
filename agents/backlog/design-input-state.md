@@ -8,7 +8,7 @@ Found: 2026-12-24, design review
 
 - **Two copies:** keys and mouse buttons are the same state machine, written twice, with the range check in up to eight places. One private template can hold it.
 - **Pairs:** the press and release methods differ only in a bool.
-- **Open feed:** layers get a mutable `Input`, so a layer can call `beginFrame` and erase "Just Pressed" for the rest of the frame. Only `Window` needs these methods. Chosen direction: `LayerContext` and the script context hold a `const Input`.
+- **Open feed:** layers get a mutable `Input`, so a layer can call `beginFrame` and erase "Just Pressed" for the rest of the frame. Only `Window` needs these methods. Chosen direction: `LayerContext` and the script context hold a `const Input`. The Smoke Test sets the mouse point through `LayerContext` (`advanceSmokeTest` in `TestProject/source/DemoUtilities.cpp`), so with a `const Input` there it needs another way.
 - **Dead code:** `Input::reset` and `Event::Invalid` have no use, and `glfwKeyToOrcKey` takes modifiers it ignores. The modifier mapping is a loop with a switch where six assignments do.
 - **Names:** the glossary says Modifiers and forbids SpecialKeys, but the code and `CODING_STANDARDS.md` use `SpecialKeys`. Decided: rename it to `Modifiers` in C++, C# and the standards.
 

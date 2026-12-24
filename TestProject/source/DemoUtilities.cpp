@@ -24,6 +24,9 @@ constexpr std::array<const char*, 9> LAYER_NAMES = {"AnimationTest", "AudioTest"
 // LayerSwitchCheck closes the window at the end of its steps.
 void advanceSmokeTest(orc::LayerContext& layerContext)
 {
+	// Every frame, because the poll at the end of a frame can overwrite it with the real mouse. SmokeTestScript checks this point.
+	layerContext.input.setMousePosition(600.0f, 100.0f);
+
 	constexpr size_t FRAMES_PER_LAYER = 5;
 	constexpr size_t ROUNDS = 2;
 

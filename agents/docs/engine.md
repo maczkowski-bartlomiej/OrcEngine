@@ -21,7 +21,7 @@ Builds the subsystems, runs the single-threaded frame loop and holds the XML-loa
 In `OrcEngine/source/Orc/Engine/Engine.cpp`:
 - Construction: Logger, Scripting, GameLayerManager, Input, Window, Renderer, Gui, Audio, fonts, textures, animations, LayerContext. Window takes Input; GL users need Window.
 - Destruction is the explicit `~Engine` sequence, not member order: layers (scripts need live Scripting), LayerContext, `verifyShutdown` (leak check), resources (before the GL window), subsystems, Scripting, Logger. A new member needs its place there.
-- Frame: the requested layer switch; the clock; clear; `onUpdate`, `updateScripts`, `onRender`, `renderScripts`, ImGui around `onGuiRender` (all only with an active layer); audio; `Window::display`.
+- Frame: the requested layer switch; the clock; clear; `onUpdate`, `updateScripts`, `onRender`, `renderScripts`, ImGui around `onGuiRender` (all only with an active layer); audio; `Window::display`. `Config::fixedFrameTime` replaces the measured time for `onUpdate` and `updateScripts` only: `Animator` (`OrcEngine/source/Orc/Graphics/Animator.cpp`) and audio keep real time.
 - `display` runs `Input::beginFrame`, then polls, then swaps (`OrcEngine/source/Orc/Graphics/Window.cpp`): "just pressed" holds during the next update.
 - `window.close()` calls `onEvent` at once and the frame still finishes. Before `run()` it is lost: `run` sets `m_running = true`.
 

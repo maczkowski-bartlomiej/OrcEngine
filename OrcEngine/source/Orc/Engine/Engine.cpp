@@ -22,6 +22,7 @@
 namespace orc {
 
 Engine::Engine(const Config& config)
+	: m_fixedFrameTime(config.fixedFrameTime)
 {
 	Logger::init(config.logPath);
 
@@ -109,7 +110,7 @@ void Engine::run()
 		// Before the clock, so the time of onAttach counts into the first onUpdate of the new layer
 		m_gameLayerManager->applyRequestedLayer();
 
-		float elapsed = clock.restart();
+		float elapsed = m_fixedFrameTime.value_or(clock.restart());
 
 		m_renderer->clear();
 

@@ -21,6 +21,12 @@ orc::Config orc::getEngineConfig()
 	config.videoSettings.vsync = true;
 	config.videoSettings.visible = !demo::isHiddenRun();
 
+	// SmokeTestScript checks this value. A hidden run without the Smoke Test keeps real time.
+	if (demo::isSmokeTest())
+	{
+		config.fixedFrameTime = 1.0f / 60.0f;
+	}
+
 	config.audioSettings.maxChannels = 512;
 	config.audioSettings.bankPaths.push_back("assets/audio/Music.bank");
 	config.audioSettings.bankPaths.push_back("assets/audio/SFX.bank");

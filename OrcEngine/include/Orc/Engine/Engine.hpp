@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 #include "Audio/Audio.hpp"
 #include "Engine/Config.hpp"
 #include "Engine/GameLayerManager.hpp"
@@ -34,6 +36,7 @@ private:
 	void onEvent(Event event);
 
 	bool m_running = false;
+	std::optional<float> m_fixedFrameTime;
 
 	UniquePtr<Gui> m_gui;
 	UniquePtr<Audio> m_audio;

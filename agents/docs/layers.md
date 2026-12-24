@@ -21,7 +21,7 @@ Switching layers (`OrcEngine/source/Orc/Engine/GameLayerManager.cpp`):
 - `requestActiveLayer` only records the name, and `run` applies it at the start of the next frame, so no layer or Script runs after its detach. It is not called `set...` because `getActiveLayer` returns the old, still attached layer until then; that layer also gets the events.
 - The last request wins. One made during a switch waits for the next frame, so two layers that redirect to each other cannot hang the loop.
 - A request for the active layer is found when it is applied and only logs a warning. A request that is open at shutdown is dropped.
-- The switch comes before the clock is read: `onAttach` time is part of the first `deltaTime`.
+- The switch comes before the clock is read: `onAttach` time is part of the first `deltaTime`, unless `Config::fixedFrameTime` is set.
 - Order: old scripts detach, old `onDetach`, camera size sync, new `onAttach`, scripts attach. Position and zoom persist. Inactive layers get no resize; they sync on activation.
 - Layers are constructed by the app and live until shutdown; only the active one is detached then. Keeping a `Ref` past `Engine` breaks teardown.
 
