@@ -67,16 +67,16 @@ target_link_libraries(OrcEngine
     PUBLIC
         glm::glm
         fmt::fmt
+        imgui::imgui
+    PRIVATE
         FMOD::Studio
         FMOD::Core
-    PRIVATE
         glfw
         glad::glad
         spdlog::spdlog
         tinyxml2::tinyxml2
         Freetype::Freetype
         OpenGL::GL
-        imgui::imgui
         DotNet::Nethost
 )
 

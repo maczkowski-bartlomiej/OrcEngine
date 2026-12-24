@@ -16,7 +16,7 @@ A thin layer over FMOD Studio: loads banks, plays fire-and-forget Audio Events a
 
 - `Engine` creates `Audio`, calls `update` once per frame (with or without an active layer), and destroys it after layers and resources (`OrcEngine/source/Orc/Engine/Engine.cpp`).
 - Layers reach it through `LayerContext`; C# through glue in `OrcEngine/source/Orc/Script/Scripting.cpp` and `OrcEngine.Scripting/Orc/Audio.cs`.
-- FMOD is a manually installed SDK (`cmake/FindFMOD.cmake`), linked `PUBLIC`; `orc_deploy` copies its libraries next to the executable (`cmake/OrcDeploy.cmake`).
+- FMOD is a manually installed SDK (`cmake/FindFMOD.cmake`), linked `PRIVATE`; `orc_deploy` copies its libraries next to the executable (`cmake/OrcDeploy.cmake`).
 
 ## Rules
 

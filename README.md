@@ -14,9 +14,9 @@ OrcEngine is a C++20 game engine project with a demo application in `TestProject
 - Logging
 - Batch rendering of: sprites, text, basic shapes
 - FMOD integration
+- C# Scripting
 
 ## Planned features
-- C# Scripting
 - Sprite animations
 
 ## Requirements
@@ -25,7 +25,8 @@ Supported platforms: **Linux** (x86_64) and **Windows** (x64).
 
 - CMake 3.25 or newer
 - Ninja
-- A C++20 compiler (GCC or Clang on Linux; MSVC, Clang, or MinGW GCC on Windows)
+- A C++20 compiler (GCC or Clang on Linux, MSVC on Windows)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - [vcpkg](https://github.com/microsoft/vcpkg) checkout
 - [FMOD Engine](https://www.fmod.com/download) SDK for your platform
 

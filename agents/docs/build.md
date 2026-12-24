@@ -17,7 +17,7 @@ CMake builds the static library `OrcEngine`, the demo `TestProject` and its C# a
 ## Relationships
 
 - Run `cmake --preset <name>`, `cmake --build --preset <name>`, then `TestProject` from "build/<preset>/" (`CMakePresets.json`, `README.md`).
-- Needs CMake 3.25, Ninja, a C++20 compiler, vcpkg, FMOD (`README.md`) and the .NET 10 SDK, which the README does not mention (`CMakeLists.txt`). Presets name no compiler: on Windows start from an x64 Visual Studio developer shell (`CMakePresets.json`), or run `scripts/build.py`, which loads that environment itself.
+- Needs CMake 3.25, Ninja, a C++20 compiler (GCC or Clang on Linux, MSVC on Windows), the .NET 10 SDK, vcpkg and FMOD (`README.md`). Presets name no compiler: on Windows start from an x64 Visual Studio developer shell (`CMakePresets.json`), or run `scripts/build.py`, which loads that environment itself.
 - vcpkg: presets require `VCPKG_ROOT` (`CMakePresets.json`). Without a preset: a given toolchain file, `VCPKG_ROOT`, then "$HOME/vcpkg" (`CMakeLists.txt`).
 - FMOD (manual install): `FMOD_ROOT` variable or environment, then default folders; missing is fatal (`cmake/FindFMOD.cmake`).
 - .NET: `dotnet` is `DOTNET_EXECUTABLE` when set, else searched in `DOTNET_ROOT`, "%ProgramFiles%/dotnet", "/usr/share/dotnet", the Rider and CLion copies, "/usr/bin", "/usr/local/bin"; missing is fatal. The host packs come from the folder of that `dotnet`, symlinks resolved (`cmake/OrcDotNet.cmake`).
@@ -25,7 +25,7 @@ CMake builds the static library `OrcEngine`, the demo `TestProject` and its C# a
 ## Rules
 
 - A new dependency goes in `vcpkg.json`, then `find_package` and `target_link_libraries` (`CMakeLists.txt`). `PRIVATE` unless a public header includes it, so consumers do not depend on it.
-- `OrcEngine/include/Orc/Graphics/Gui.hpp` includes ImGui, which is linked `PRIVATE` (`CMakeLists.txt`): consumers find the header only because vcpkg puts all packages in one include folder.
+- ImGui is `PUBLIC` because `OrcEngine/include/Orc/Graphics/Gui.hpp` includes it. FMOD is `PRIVATE`: the public headers only forward-declare its types (`CMakeLists.txt`).
 - CMake defines `ORC_DEBUG` for config Debug only; its absence means release. It is `PUBLIC` so that a game agrees with the engine, as is MSVC `/Zc:preprocessor` for `__VA_OPT__` (`CMakeLists.txt`). CMake sets no platform macro: `OrcEngine/include/Orc/Core/Platform.hpp` alone detects the platform.
 - C++ warnings (`/W4`, `-Wall -Wextra`) are not errors (`cmake/OrcWarnings.cmake`); C# warnings are (`OrcEngine.Scripting/OrcEngine.Scripting.csproj`).
 - `OrcEngine/include/Orc/OrcPch.hpp` is precompiled for the engine only (`CMakeLists.txt`).
