@@ -1,0 +1,10 @@
+# Progress
+
+| NN | Task | Status | Attempts |
+| :--- | :--- | :--- | :--- |
+| 01 | Take the base pictures and silence the getenv warning | todo | 0 |
+| 02 | Delete the unused assets and the unsafe setting | todo | 0 |
+| 03 | Give all Test Layers one base class and one order | todo | 0 |
+| 04 | Put the three grids on one LabeledGrid | todo | 0 |
+| 05 | Build the audio panels and buttons from one function and one table | todo | 0 |
+| 06 | Fix the camera controls and take the final pictures | todo | 0 |
